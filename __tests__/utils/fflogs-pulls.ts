@@ -8,7 +8,7 @@ import {FakePull} from './fake-fflogs';
 function fflogsPull(): FakePull {
   const t = (ms: number) => 600_000 + ms;
   const resources = (hp: number) => ({
-    targetResources: {hitPoints: hp, maxHitPoints: 325_090, x: 1, y: 2},
+    targetResources: {hitPoints: hp, maxHitPoints: 325_090, x: 9996, y: 9343},
   });
   return {
     startTime: 600_000,
