@@ -9301,6 +9301,29 @@
                       "type": "null"
                     }
                   ]
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -9317,7 +9340,8 @@
                 "multiplier",
                 "tick",
                 "statuses",
-                "hp"
+                "hp",
+                "position"
               ],
               "additionalProperties": false
             }

@@ -100,7 +100,7 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
     });
   });
 
-  test('lists the damage the players took from every source, the environment included', async () => {
+  test('lists the damage the players took from every source, the environment included, and where they stood', async () => {
     const response = await load();
 
     expect(response.body.damage).toEqual([
@@ -119,9 +119,16 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
         tick: false,
         statuses: [1193, 48, 297],
         hp: 321_090,
+        // FFLogs gives hundredths of a yalm.
+        position: {x: 99.96, y: 93.43},
       },
-      // Combined DoTs: the log has no damage type for it.
-      expect.objectContaining({at: 20_000, damageType: null, tick: true}),
+      // Combined DoTs: the log has no damage type or position for it.
+      expect.objectContaining({
+        at: 20_000,
+        damageType: null,
+        tick: true,
+        position: null,
+      }),
     ]);
     expect(response.body.enemies).toEqual([
       {id: -1, name: 'Environment', boss: false},

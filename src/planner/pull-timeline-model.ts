@@ -85,6 +85,15 @@ interface Hit {
   statuses: number[];
   // The player's HP as the log has it at this hit.
   hp: number | null;
+  // Where they stood when it landed, in yalms on the map (x east, y
+  // south); null when the log doesn't say. Tells apart the groups of a
+  // mechanic that hits several at once (two light-party stacks).
+  position: Position | null;
+}
+
+interface Position {
+  x: number;
+  y: number;
 }
 
 type DamageType = 'physical' | 'magic' | 'unique';

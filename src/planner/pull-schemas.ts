@@ -64,6 +64,8 @@ const Hit = z.strictObject({
   // The statuses on the player when it landed.
   statuses: z.array(int),
   hp: int.nullable(),
+  // Where they stood, in yalms on the map; null when the log doesn't say.
+  position: z.strictObject({x: z.number(), y: z.number()}).nullable(),
 });
 
 const Heal = z.strictObject({

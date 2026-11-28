@@ -54,9 +54,17 @@ interface Resources {
   maxHitPoints?: unknown;
   mp?: unknown;
   maxMP?: unknown;
+  x?: unknown;
+  y?: unknown;
 }
 const resources = (event: FflogsEvent) =>
   (event.targetResources ?? null) as Resources | null;
+// Where the target stood, in yalms: FFLogs gives hundredths of one.
+const positionOf = (event: FflogsEvent) => {
+  const x = orNull(resources(event)?.x);
+  const y = orNull(resources(event)?.y);
+  return x === null || y === null ? null : {x: x / 100, y: y / 100};
+};
 
 // The pull in the planner's model. FFLogs' "calculated" events (the
 // amount as the attack left, before it lands) are left out for the
@@ -101,6 +109,7 @@ function toTimeline(data: FflogsPullData, input: PullInput): PullTimeline {
         .filter(Boolean)
         .map(id => statusId(Number(id))),
       hp: orNull(resources(event)?.hitPoints),
+      position: positionOf(event),
     }));
 
   // FFLogs numbers a heal-over-time tick by its status.
