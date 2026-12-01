@@ -309,6 +309,7 @@ function createApp(
     const planner = plannerRoutes({
       auth,
       db,
+      files: fileStore,
       ...fflogs,
       duties: dutiesService,
       xivapi: httpGet,

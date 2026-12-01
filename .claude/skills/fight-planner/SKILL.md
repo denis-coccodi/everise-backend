@@ -74,6 +74,10 @@ Settled with the user (don't re-ask):
 - The next expansion's folder (`08-…`) is picked up by itself. Raise `LISTING` whenever `FIGHT_FILE` changes: the next check then lists cactbot again though its commit (and ETag) is the same.
 - **What it's for** (agreed with the user, memory): completing a wipe by mechanics, not time. The wipe point is the mechanic that started the final string of deaths; an enrage is one of `enrageIds`, else (no script) a raidwide nobody survived whose attack no kill has, else every hit at least 3× max HP. Without a script, the mechanic list comes from other groups' kills, then from the report's own furthest pulls. Damage always comes from kills, never from the script.
 
+## Strategy pictures (built)
+
+- `GET /api/planner/pictures/:fight/:name` and `/:fight/:folder/:name` (`strategies/pictures-router.ts`, open) send the fight strategy pictures of [wtfdig](https://wtfdig.info) (MIT; its author allows the pictures' use with credit, which the page gives once, at its foot), kept in the `IMAGES` R2 bucket under `wtfdig/` by the paths wtfdig uses. The frontend's `scripts/wtfdig-import.mjs` reads wtfdig without running it and writes the pictures to its `tmp/wtfdig-pictures`; they're uploaded with `wrangler r2 bulk put <bucket> --remote --filename <list.json> --content-type image/webp` (staging's `everise-images-staging` first; production's only when the user says). Names are checked (`[a-z0-9]+` fight, `.webp`), and the Worker keeps them in the data centre's cache like other images.
+
 ## Next steps
 
 1. The planner in the browser (frontend): reading the timeline and the catalog, the options form, the scheduler, one tab per player and the timeline graph.
