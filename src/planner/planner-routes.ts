@@ -2,6 +2,7 @@ import {CatalogRouter} from './catalog/catalog-router';
 import {CatalogService} from './catalog/catalog-service';
 import {CatalogGet} from './catalog/xivapi-actions';
 import {Db} from '../db';
+import {FileStore} from '../files';
 import {Auth} from '../middleware';
 import {FflogsClient, FflogsFetch} from './fflogs-client';
 import {GuestLookups} from './guest-lookups';
@@ -10,6 +11,7 @@ import {LocalPulls, PullSource} from './pull-source';
 import {ReportsService} from './reports-service';
 import {ClearsService} from './clears-service';
 import {ScriptsRouter} from './scripts/scripts-router';
+import {PicturesRouter} from './strategies/pictures-router';
 import {ScriptsService} from './scripts/scripts-service';
 import {CactbotFetch, ScriptsSync} from './scripts/scripts-sync';
 import {FflogsSettings} from './fflogs-model';
@@ -20,6 +22,8 @@ import {FightKinds} from './fight-report-model';
 interface PlannerParts {
   auth: Auth;
   db: Db;
+  // Where the fight strategy pictures are kept (R2 in the Worker).
+  files: FileStore;
   // The site's FFLogs API client, and how the planner reaches FFLogs.
   settings: FflogsSettings;
   fetch: FflogsFetch;
@@ -76,6 +80,7 @@ function plannerRoutes(parts: PlannerParts) {
       ).router,
       new CatalogRouter(catalog, parts.refreshKey).router,
       new ScriptsRouter(scripts, sync, parts.refreshKey).router,
+      new PicturesRouter(parts.files).router,
     ],
     readScripts: sync && (async () => void (await sync.sync())),
   };

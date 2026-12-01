@@ -155,6 +155,7 @@ Each endpoint is defined once with `route()` (`src/api`): its method and path, w
 | GET | `/api/planner/reports/:code/pulls/:pullId` | optional (guests limited) | One pull's timeline |
 | GET | `/api/planner/reports/:code/pulls/:pullId/clears` | optional (guests limited) | Up to three other groups' kills |
 | GET | `/api/planner/reports/:code/pulls/:pullId/script` | optional | The fight's mechanics (cactbot) |
+| GET | `/api/planner/pictures/:fight/[:folder/]:name` | none | A fight strategy's picture (from wtfdig, in R2) |
 | GET | `/api/planner/catalog` | | Jobs' actions, heals and mitigations |
 | POST | `/api/planner/catalog/refresh` | key | Rebuild the action catalog |
 
