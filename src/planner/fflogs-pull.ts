@@ -8,6 +8,7 @@ import {
 } from './fflogs-statuses';
 import {PullInput} from './fflogs-model';
 import {FflogsEvent, FflogsPullData} from './fflogs-dto';
+import {positionIn, sourcePositions} from './fflogs-positions';
 import {
   Cast,
   Named,
@@ -59,12 +60,6 @@ interface Resources {
 }
 const resources = (event: FflogsEvent) =>
   (event.targetResources ?? null) as Resources | null;
-// Where the target stood, in yalms: FFLogs gives hundredths of one.
-const positionOf = (event: FflogsEvent) => {
-  const x = orNull(resources(event)?.x);
-  const y = orNull(resources(event)?.y);
-  return x === null || y === null ? null : {x: x / 100, y: y / 100};
-};
 
 // The pull in the planner's model. FFLogs' "calculated" events (the
 // amount as the attack left, before it lands) are left out for the
@@ -88,6 +83,7 @@ function toTimeline(data: FflogsPullData, input: PullInput): PullTimeline {
     DAMAGE_TYPES[abilityTypes.get(action) ?? 0] ?? null;
   // Pets take hits and heals too; the planner follows the players.
   const onPlayer = (event: FflogsEvent) => playerIds.has(num(event.targetID));
+  const sourceAt = sourcePositions(events.enemyCasts);
 
   const damage = ofType(events.damage, 'damage')
     .filter(onPlayer)
@@ -109,7 +105,8 @@ function toTimeline(data: FflogsPullData, input: PullInput): PullTimeline {
         .filter(Boolean)
         .map(id => statusId(Number(id))),
       hp: orNull(resources(event)?.hitPoints),
-      position: positionOf(event),
+      position: positionIn(event.targetResources),
+      sourcePosition: sourceAt(event),
     }));
 
   // FFLogs numbers a heal-over-time tick by its status.
@@ -163,6 +160,10 @@ function toTimeline(data: FflogsPullData, input: PullInput): PullTimeline {
         target: orNull(event.targetID),
         action: num(event.abilityGameID),
         castMs: begun ? orNull(begun.duration) : null,
+        // A pet's position isn't its owner's.
+        position: actors.get(num(event.sourceID))?.petOwner
+          ? null
+          : positionIn(event.sourceResources),
       });
     }
     return out;

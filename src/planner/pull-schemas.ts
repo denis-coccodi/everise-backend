@@ -15,6 +15,8 @@ const int = z.number().int();
 const at = int;
 
 const Named = z.strictObject({id: int, name: z.string()});
+// A spot on the map, in yalms (x east, y south).
+const Position = z.strictObject({x: z.number(), y: z.number()});
 
 const PlayerStats = z.strictObject({
   level: int,
@@ -65,7 +67,9 @@ const Hit = z.strictObject({
   statuses: z.array(int),
   hp: int.nullable(),
   // Where they stood, in yalms on the map; null when the log doesn't say.
-  position: z.strictObject({x: z.number(), y: z.number()}).nullable(),
+  position: Position.nullable(),
+  // Where the enemy that hit them stood (its last cast in the 10 s before).
+  sourcePosition: Position.nullable(),
 });
 
 const Heal = z.strictObject({
@@ -102,6 +106,8 @@ const Cast = z.strictObject({
   action: int,
   // The cast bar's length; the action lands at `at` + `castMs`.
   castMs: int.nullable(),
+  // Where the caster stood, in yalms; null when the log doesn't say.
+  position: Position.nullable(),
 });
 
 const StatusSpan = z.strictObject({

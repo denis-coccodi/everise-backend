@@ -30,7 +30,7 @@ The repository's `fight-planner` skill has the full design.
 |---|---|
 | `GET /api/planner/available` | Whether FFLogs is set up |
 | `GET /api/planner/reports/:code` | The report in the planner's own shape (`fight-report-model.ts`): title, times, the Extreme, Savage and Ultimate pulls in order, and the players and their jobs |
-| `GET /api/planner/reports/:code/pulls/:pullId` | One pull as a timeline (`pull-timeline-model.ts`): players with max HP and stats, enemies, every hit taken, heals, statuses |
+| `GET /api/planner/reports/:code/pulls/:pullId` | One pull as a timeline (`pull-timeline-model.ts`): players with max HP and stats, enemies, every hit taken (with where the player and the enemy that hit them stood), heals, casts (with where the caster stood), statuses |
 | `GET …/pulls/:pullId/clears` | Up to three other groups' kills of the same fight, from FFLogs' rankings. Kept in `fflogsClears` for a week |
 | `GET …/pulls/:pullId/script` | The fight's mechanics in order, from [cactbot](https://github.com/OverlayPlugin/cactbot)'s timelines (`src/planner/scripts`). `null` for a fight cactbot has no timeline for yet |
 | `GET /api/planner/catalog` | Every combat job's actions (about 670), with what about 150 heals and mitigations do (`src/planner/catalog`) |

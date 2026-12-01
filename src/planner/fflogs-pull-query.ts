@@ -17,7 +17,8 @@ const EVENT_KINDS = {
   // With the caster's resources: their MP as they cast.
   playerCasts:
     'dataType: Casts, hostilityType: Friendlies, includeResources: true',
-  enemyCasts: 'dataType: Casts, hostilityType: Enemies',
+  // With where each enemy stood as it cast (an orb as it popped).
+  enemyCasts: 'dataType: Casts, hostilityType: Enemies, includeResources: true',
   buffs: 'dataType: Buffs, hostilityType: Friendlies',
   debuffs: 'dataType: Debuffs, hostilityType: Friendlies',
   enemyDebuffs: 'dataType: Debuffs, hostilityType: Enemies',

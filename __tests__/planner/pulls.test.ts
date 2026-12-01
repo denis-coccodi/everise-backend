@@ -121,6 +121,8 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
         hp: 321_090,
         // FFLogs gives hundredths of a yalm.
         position: {x: 99.96, y: 93.43},
+        // The boss, as it cast it.
+        sourcePosition: {x: 100, y: 90},
       },
       // Combined DoTs: the log has no damage type or position for it.
       expect.objectContaining({
@@ -133,6 +135,45 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
     expect(response.body.enemies).toEqual([
       {id: -1, name: 'Environment', boss: false},
       {id: 13, name: 'Vamp Fatale', boss: true},
+    ]);
+  });
+
+  test('gives each hit where the enemy that dealt it stood: each orb of many where it popped', async () => {
+    // Two orbs, instances 1 and 2 of enemy 14, pop at 30 s (casting
+    // Killer Voice) at the west and the east; each hits a player.
+    const pull = fflogsPull();
+    const t = (ms: number) => 600_000 + ms;
+    const pop = (instance: number, x: number) => ({
+      timestamp: t(30_000),
+      type: 'cast',
+      sourceID: 14,
+      sourceInstance: instance,
+      targetID: -1,
+      abilityGameID: 45956,
+      sourceResources: {x, y: 10000},
+    });
+    const hit = (instance: number, target: number) => ({
+      ...pull.events.damage.find(e => e.type === 'damage'),
+      timestamp: t(30_500),
+      sourceID: 14,
+      sourceInstance: instance,
+      targetID: target,
+    });
+    pull.events.enemyCasts.push(pop(1, 9000), pop(2, 11000));
+    pull.events.damage.push(hit(1, 2), hit(2, 3));
+    fflogs.pulls[`${CODE}:3`] = pull;
+    await clearDb();
+    token = (await usersClient.registerRandomUser()).user.token;
+
+    const damage = (await load()).body.damage as {
+      at: number;
+      target: number;
+      sourcePosition: unknown;
+    }[];
+    const orbHits = damage.filter(h => h.at === 30_500);
+    expect(orbHits.map(h => [h.target, h.sourcePosition])).toEqual([
+      [2, {x: 90, y: 100}],
+      [3, {x: 110, y: 100}],
     ]);
   });
 
@@ -378,13 +419,42 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
     const response = await load();
 
     expect(response.body.playerCasts).toEqual([
-      {at: 1_000, source: 3, target: -1, action: 3569, castMs: 1_390},
-      {at: 3_000, source: 1, target: 13, action: 7535, castMs: null},
-      // Eos's, for its owner.
-      {at: 6_500, source: 4, target: 12, action: 16538, castMs: null},
+      {
+        at: 1_000,
+        source: 3,
+        target: -1,
+        action: 3569,
+        castMs: 1_390,
+        // Where they stood as it went off.
+        position: {x: 99.5, y: 100.25},
+      },
+      {
+        at: 3_000,
+        source: 1,
+        target: 13,
+        action: 7535,
+        castMs: null,
+        position: null,
+      },
+      // Eos's, for its owner; where Eos stood isn't where they did.
+      {
+        at: 6_500,
+        source: 4,
+        target: 12,
+        action: 16538,
+        castMs: null,
+        position: null,
+      },
     ]);
     expect(response.body.enemyCasts).toEqual([
-      {at: 300, source: 13, target: -1, action: 45956, castMs: 4_700},
+      {
+        at: 300,
+        source: 13,
+        target: -1,
+        action: 45956,
+        castMs: 4_700,
+        position: {x: 100, y: 90},
+      },
     ]);
   });
 
