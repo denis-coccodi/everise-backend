@@ -206,7 +206,8 @@ function fflogsPull(): FakePull {
           sourceID: 3,
           targetID: -1,
           abilityGameID: 3569,
-          sourceResources: {mp: 9_000, maxMP: 10_000},
+          // Where they stood as it went off, in hundredths of a yalm.
+          sourceResources: {mp: 9_000, maxMP: 10_000, x: 9950, y: 10025},
         },
         {
           timestamp: t(3_000),
@@ -221,6 +222,7 @@ function fflogsPull(): FakePull {
           sourceID: 12,
           targetID: 12,
           abilityGameID: 16538,
+          sourceResources: {x: 10100, y: 10100},
         },
       ],
       enemyCasts: [
@@ -238,6 +240,7 @@ function fflogsPull(): FakePull {
           sourceID: 13,
           targetID: -1,
           abilityGameID: 45956,
+          sourceResources: {x: 10000, y: 9000},
         },
       ],
       buffs: [

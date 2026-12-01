@@ -9435,6 +9435,29 @@
                       "type": "null"
                     }
                   ]
+                },
+                "sourcePosition": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -9452,7 +9475,8 @@
                 "tick",
                 "statuses",
                 "hp",
-                "position"
+                "position",
+                "sourcePosition"
               ],
               "additionalProperties": false
             }
@@ -9663,6 +9687,29 @@
                       "type": "null"
                     }
                   ]
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -9670,7 +9717,8 @@
                 "source",
                 "target",
                 "action",
-                "castMs"
+                "castMs",
+                "position"
               ],
               "additionalProperties": false
             }
@@ -9718,6 +9766,29 @@
                       "type": "null"
                     }
                   ]
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -9725,7 +9796,8 @@
                 "source",
                 "target",
                 "action",
-                "castMs"
+                "castMs",
+                "position"
               ],
               "additionalProperties": false
             }

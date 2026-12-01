@@ -26,6 +26,9 @@ interface Cast {
   // The cast bar's length, for actions with one; the action lands at
   // `at` + `castMs`.
   castMs: number | null;
+  // Where the caster stood as the action went off, in yalms (as a hit's
+  // `position`); null when the log doesn't say, or for a pet's action.
+  position: Position | null;
 }
 
 interface Death {
@@ -89,6 +92,10 @@ interface Hit {
   // south); null when the log doesn't say. Tells apart the groups of a
   // mechanic that hits several at once (two light-party stacks).
   position: Position | null;
+  // Where the enemy that hit them stood, from its last cast in the 10 s
+  // before (an orb as it popped: Enuo's orbs are one enemy, many
+  // instances); null when the log doesn't say.
+  sourcePosition: Position | null;
 }
 
 interface Position {
@@ -216,6 +223,7 @@ export {
   Hit,
   Named,
   PlayerStats,
+  Position,
   PullTimeline,
   StatusSpan,
   TimelineEnemy,
