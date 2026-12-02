@@ -375,6 +375,14 @@ function fflogsPull(): FakePull {
           killerID: 13,
           killingAbilityGameID: 45956,
         },
+        // Fallen out of the arena: no killer, the environment's.
+        {
+          timestamp: t(410_000),
+          type: 'death',
+          sourceID: -1,
+          targetID: 7,
+          abilityGameID: 0,
+        },
       ],
       combatants: [
         {

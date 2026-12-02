@@ -233,7 +233,10 @@ function toTimeline(data: FflogsPullData, input: PullInput): PullTimeline {
       at: at(event),
       player: num(event.targetID),
       action: orNull(event.killingAbilityGameID),
-      source: orNull(event.killerID),
+      // FFLogs names no killer for a death to the environment (a fall,
+      // the floor, leaving the arena), only its source: -1.
+      source:
+        orNull(event.killerID) ?? (orNull(event.sourceID) === -1 ? -1 : null),
     })),
     phases: data.phases,
     downtime: downtimeOf(

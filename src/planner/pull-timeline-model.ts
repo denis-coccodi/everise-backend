@@ -34,7 +34,7 @@ interface Cast {
 interface Death {
   at: number;
   player: number;
-  // What killed them, when the log says.
+  // What killed them, when the log says; source -1 for the environment.
   action: number | null;
   source: number | null;
 }
