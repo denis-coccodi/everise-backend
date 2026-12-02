@@ -544,6 +544,7 @@ describe('GET /api/planner/reports/:code/pulls/:pullId', () => {
 
     expect(response.body.deaths).toEqual([
       {at: 400_000, player: 8, action: 45956, source: 13},
+      {at: 410_000, player: 7, action: null, source: -1},
     ]);
     expect(response.body.actions).toEqual([
       {id: 3569, name: 'Asylum'},
