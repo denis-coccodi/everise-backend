@@ -18,22 +18,26 @@ const answer = (
 // Answers as GitHub does for cactbot's repository: its latest commit (with
 // an ETag; 304 when asked with it), a folder's tree at a commit (each
 // file's content hash), and a file's text at a commit. `failing` paths
-// answer 500.
+// answer 500; with `limiting` set, the API answers it (403 or 429) as
+// GitHub does past its rate limit.
 class FakeCactbot {
   commit = 'a'.repeat(40);
   files: Record<string, string> = {};
   failing = new Set<string>();
   requests: string[] = [];
+  limiting: number | undefined;
 
   reset() {
     this.commit = 'a'.repeat(40);
     this.files = {};
     this.failing.clear();
     this.requests = [];
+    this.limiting = undefined;
   }
 
   fetch: CactbotFetch = async (url, init) => {
     this.requests.push(url);
+    if (this.limiting && url.startsWith(API)) return answer(this.limiting);
     if (url === `${API}/commits/main`) {
       const etag = `"${this.commit}"`;
       if (init?.headers?.['if-none-match'] === etag) return answer(304);

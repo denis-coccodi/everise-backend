@@ -100,6 +100,7 @@ describe('POST /api/planner/scripts/sync', () => {
       commit: cactbot.commit,
       pending: 0,
       kept: [SAVAGE_ZONE, EXTREME_ZONE],
+      limited: false,
     });
     // The normal raid and the unreal trial aren't read.
     expect(read('r5n.txt')).toBe(0);
@@ -189,6 +190,32 @@ describe('POST /api/planner/scripts/sync', () => {
     expect(read('r5s.txt')).toBe(3);
   });
 
+  test.each([[403], [429]])(
+    "keeps the copy as it is while GitHub's API limits requests (%s), and follows cactbot again after",
+    async status => {
+      await sync();
+      cactbot.limiting = status;
+      cactbot.commit = 'b'.repeat(40);
+
+      const limited = await sync();
+
+      expect(limited.status).toBe(200);
+      expect(limited.body).toEqual({
+        busy: false,
+        commit: 'a'.repeat(40),
+        pending: 0,
+        kept: [],
+        limited: true,
+      });
+
+      cactbot.limiting = undefined;
+      expect((await sync()).body).toMatchObject({
+        commit: cactbot.commit,
+        limited: false,
+      });
+    },
+  );
+
   test.each([[null], ['not-the-key']])(
     'needs the refresh key (%s)',
     async key => {
@@ -198,6 +225,16 @@ describe('POST /api/planner/scripts/sync', () => {
 });
 
 describe('the cron trigger', () => {
+  test("waits an hour when GitHub's API limits requests, without failing", async () => {
+    cactbot.limiting = 403;
+    await expect(jobs.readScripts?.()).resolves.toBeUndefined();
+    cactbot.requests = [];
+
+    clock.now = new Date('2026-10-21T12:30:00Z');
+    await jobs.readScripts?.();
+    expect(cactbot.requests).toEqual([]);
+  });
+
   test("asks for cactbot's commit about once an hour, and nothing more while it's the same", async () => {
     await jobs.readScripts?.();
     cactbot.requests = [];

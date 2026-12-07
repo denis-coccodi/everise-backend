@@ -138,6 +138,9 @@ jobs:
               sleep 2
             done
             commit=$(jq -r .commit response.json)
+            if [ "$(jq .limited response.json)" = true ]; then
+              echo "::warning::GitHub is limiting the backend's requests: the fight scripts stay as they were, and the backend follows cactbot again within the hour. Setting the GITHUB_TOKEN secret raises the limit."
+            fi
             code=$(post /api/planner/scripts/check "$@")
             fail_on "$code" "Scripts check"
             cp response.json scripts.json

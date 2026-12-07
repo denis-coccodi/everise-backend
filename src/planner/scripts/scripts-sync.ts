@@ -29,6 +29,10 @@ const FIGHT_FILE =
 const CHECK_MS = 60 * 60 * 1000;
 const BATCH = 3;
 const MAX_ATTEMPTS = 3;
+// How GitHub's API says it's limiting requests: without a token it allows
+// 60 an hour per IP address, which the Worker shares with others on
+// Cloudflare's. The copy is kept as it is, and asked for again later.
+const LIMITED = new Set([403, 429]);
 // Long enough for one run; a run that died leaves it to lapse.
 const LEASE_MS = 90 * 1000;
 const SYNC = 'plannerScriptsSync';
@@ -84,18 +88,32 @@ class ScriptsSync {
       let state =
         (await this.db.get<SyncDoc>(SYNC, SYNC_ID)) ?? ({} as SyncDoc);
       const due = force || now - (state.checkedAt ?? -Infinity) >= CHECK_MS;
-      if (!state.pending?.length && due) state = await this.check(state, now);
+      let limited = false;
+      if (!state.pending?.length && due) {
+        const checked = await this.check(state, now);
+        if (checked === 'limited') {
+          limited = true;
+          console.warn(
+            "Fight scripts: GitHub is limiting requests; cactbot's commit is asked for again later",
+          );
+        } else state = checked;
+      }
       const {kept, left} = state.pending?.length
         ? await this.readSome(state)
         : {kept: [], left: 0};
-      return {commit: state.commit ?? null, pending: left, kept};
+      return {commit: state.commit ?? null, pending: left, kept, limited};
     } finally {
       await this.db.update(SYNC, SYNC_ID, {until: 0});
     }
   }
 
   // The latest commit; when it changed, the fight files whose content did.
-  private async check(state: SyncDoc, now: number): Promise<SyncDoc> {
+  // 'limited' when GitHub's API is limiting requests: nothing changed but
+  // when it was asked, so the next check is in an hour (or forced).
+  private async check(
+    state: SyncDoc,
+    now: number,
+  ): Promise<SyncDoc | 'limited'> {
     const head = await this.fetch(`${API}/commits/main`, {
       headers: {
         ...HEADERS,
@@ -105,6 +123,7 @@ class ScriptsSync {
       },
     });
     if (head.status === 304) return this.save({...state, checkedAt: now});
+    if (LIMITED.has(head.status)) return this.limited(state, now);
     if (!head.ok)
       throw new Error(`GitHub answered ${head.status} for cactbot's commit`);
     const commit = String(
@@ -115,6 +134,7 @@ class ScriptsSync {
       `${API}/git/trees/${commit}:${DATA}?recursive=1`,
       {headers: HEADERS},
     );
+    if (LIMITED.has(response.status)) return this.limited(state, now);
     if (!response.ok)
       throw new Error(`GitHub answered ${response.status} for ${DATA}`);
     const tree = JSON.parse(await response.text()) as {
@@ -203,6 +223,11 @@ class ScriptsSync {
         Number(m[2]),
       ]),
     );
+  }
+
+  private async limited(state: SyncDoc, now: number) {
+    await this.save({...state, checkedAt: now});
+    return 'limited' as const;
   }
 
   private async save(state: SyncDoc) {

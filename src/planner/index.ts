@@ -9,3 +9,4 @@ export {
 export {plannerRoutes} from './planner-routes';
 export {PullSource} from './pull-source';
 export {CactbotFetch} from './scripts/scripts-sync';
+export {githubFetch} from './scripts/github-fetch';

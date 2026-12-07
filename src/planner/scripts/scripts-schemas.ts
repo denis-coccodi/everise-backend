@@ -41,6 +41,9 @@ const ScriptsSyncResponse = responseSchema(
     // Files still to read, and the zones whose scripts this run kept.
     pending: z.number().int(),
     kept: z.array(z.number().int()),
+    // GitHub's API was limiting requests: the copy stays as it was, and
+    // cactbot's commit is asked for again later.
+    limited: z.boolean(),
   }),
 );
 

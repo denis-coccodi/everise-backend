@@ -80,7 +80,8 @@
     // those released. The fight planner is still being built.
     "FEATURES": ""
     // TURNSTILE_SECRET_KEY (the bot check) is a secret:
-    // `wrangler secret put TURNSTILE_SECRET_KEY`.
+    // `wrangler secret put TURNSTILE_SECRET_KEY`. So is GITHUB_TOKEN, which
+    // signs the fight planner's calls to GitHub's API in (optional).
   },
 
   "observability": {"enabled": true},

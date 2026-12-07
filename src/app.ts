@@ -15,7 +15,7 @@ import {LiveFeed, noLiveFeed} from './live/live-feed';
 import {marketRouter, noMarket} from './market';
 import {Auth} from './middleware';
 import {PartyFinderBoard} from './party-finder';
-import {plannerRoutes} from './planner';
+import {githubFetch, plannerRoutes} from './planner';
 import {partyFinderRoutes} from './party-finder-shares';
 import {ProfilesRouter, ProfilesService} from './profiles';
 import {relayRoutes} from './relays';
@@ -58,7 +58,7 @@ function createApp(
     venues = url => fetch(url),
     events = url => fetch(url),
     fflogs = {settings: config.fflogs, fetch: (url, init) => fetch(url, init)},
-    cactbot = (url, init) => fetch(url, init),
+    cactbot = githubFetch(config.githubToken),
     turnstile = config.turnstile,
     leakedPasswords,
     uploadStorageBytes = config.uploadStorageBytes,

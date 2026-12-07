@@ -44,7 +44,7 @@ class ScriptsRouter {
         res.json(
           run
             ? {busy: false, ...run}
-            : {busy: true, commit: null, pending: 0, kept: []},
+            : {busy: true, commit: null, pending: 0, kept: [], limited: false},
         );
       },
     );
