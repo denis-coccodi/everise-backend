@@ -54,7 +54,7 @@ function uploadsIn(media: Attachment[]): string[] {
 // Tags as stored: lowercase slugs, each once, sorted.
 function tidyTags(tags: string[]) {
   return [...new Set(tags.map(tag => slugify(tag.toLowerCase())))].sort(
-    (a, b) => a.localeCompare(b),
+    (a, b) => (a < b ? -1 : a > b ? 1 : 0),
   );
 }
 
