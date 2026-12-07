@@ -43,6 +43,7 @@ Plain settings are in `wrangler.jsonc`, per environment. Secrets are set with `n
 | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | Discord sign-in | secret |
 | `GIPHY_API_KEY` | GIF search | yes |
 | `FFLOGS_CLIENT_ID` / `FFLOGS_CLIENT_SECRET` | The fight planner's FFLogs client | yes |
+| `GITHUB_TOKEN` | Signs the fight planner's calls to GitHub's API in, for cactbot's timelines (optional: without it GitHub allows 60 an hour) | yes |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Emails and email confirmation | key |
 | `TURNSTILE_SECRET_KEY` | The bot check | yes |
 | `UPLOAD_STORAGE_MB` | Everyone's uploads together: 9,216 in production, 1,024 on staging | |

@@ -10716,13 +10716,17 @@
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             }
+          },
+          "limited": {
+            "type": "boolean"
           }
         },
         "required": [
           "busy",
           "commit",
           "pending",
-          "kept"
+          "kept",
+          "limited"
         ],
         "additionalProperties": false
       },

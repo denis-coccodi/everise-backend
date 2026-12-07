@@ -43,4 +43,5 @@ The repository's `fight-planner` skill has the full design.
   - One still being logged is read again after 2 minutes.
 - **FFLogs points:** each new read spends the site's FFLogs points, which are limited per hour.
 - **Guests:** they may look up 10 new reports and 10 new pulls an hour each, and all guests together 40 (`plannerGuestLookups`), so members always keep most of the points.
+- **Fight scripts:** about once an hour (the cron trigger, or `POST /api/planner/scripts/sync` from the game data refresh) the backend asks GitHub's API for cactbot's latest commit, and reads the fight files that changed from raw.githubusercontent.com, a few a run. Without a token GitHub's API allows 60 requests an hour per IP address, shared with others on Cloudflare's; when it refuses (403 or 429), the scripts stay as they were (`limited` in the answer) and the backend asks again an hour later. `GITHUB_TOKEN` raises the limit to 5,000.
 - **Old expansions:** reports recorded before the game's latest expansion aren't planned, because the planner uses the latest patch's values.
