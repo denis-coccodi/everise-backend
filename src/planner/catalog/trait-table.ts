@@ -205,6 +205,11 @@ const TRAITS: TraitEntry[] = [
   t(35348, 540, 'Enhanced Pictomancy II', 86, {charges: 2}),
   t(35347, 545, 'Enhanced Pictomancy IV', 96, {charges: 3}),
   t(36951, 580, 'Enhanced Winged Glide', 84, {charges: 2}),
+
+  // Other recasts (the rotation as played).
+  t(7519, 306, 'Red Magic Mastery', 74, {recastMs: 35_000}),
+  t(7496, 591, 'Enhanced Hissatsu', 94, {recastMs: 60_000}),
+  t(16481, 591, 'Enhanced Hissatsu', 94, {recastMs: 60_000}),
 ];
 
 export {TRAITS};
