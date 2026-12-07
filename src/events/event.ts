@@ -104,11 +104,14 @@ function httpsUrl(value: string | null | undefined) {
 }
 
 // The description's start without its Markdown: no pictures, links as
-// their words, no headings or emphasis marks, on one line.
+// their words, no headings or emphasis marks, on one line. Partake's authors
+// write it, so the link patterns stop at the next bracket: a run of "[" or
+// "](" can't make them search the rest of the text from every bracket. An
+// address may hold one level of brackets (Wikipedia's "Foo_(bar)").
 function summaryOf(markdown: string) {
   const text = markdown
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/!\[[^\][]*\]\((?:[^()]|\([^()]*\))*\)/g, ' ')
+    .replace(/\[([^\][]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
     .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_~`]+/g, '')
     .replace(/\s+/g, ' ')
