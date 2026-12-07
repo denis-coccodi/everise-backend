@@ -31,6 +31,23 @@ describe('githubFetch', () => {
     expect(calls[1][1]).toBeUndefined();
   });
 
+  test('reads unsigned when GitHub refuses the token', async () => {
+    global.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return new Response('', {status: calls.length === 1 ? 401 : 200});
+    }) as typeof fetch;
+
+    const response = await githubFetch('expired')(
+      'https://api.github.com/repos/x/y/commits/main',
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls.map(([, init]) => init)).toEqual([
+      {headers: {authorization: 'Bearer expired'}},
+      undefined,
+    ]);
+  });
+
   test('sends nothing more without a token', async () => {
     await githubFetch(undefined)(
       'https://api.github.com/repos/x/y/commits/main',

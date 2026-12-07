@@ -156,11 +156,11 @@ Secrets are set per Worker with `npx wrangler secret put <NAME>`, adding `--env 
 8. **Turnstile:** a widget for `everise.dev` and `staging.everise.dev` in Managed mode. The site key goes in the frontend's environments; set `TURNSTILE_SECRET_KEY` on each Worker.
 9. **GIPHY:** create an app with **API** (not SDK) and set `GIPHY_API_KEY`. A beta key allows 100 searches an hour.
 10. **FFLogs:** create an API client (not public) and set `FFLOGS_CLIENT_ID` and `FFLOGS_CLIENT_SECRET`.
-    - **GitHub (optional):** a fine-grained personal access token with public repositories' read access only and no permissions, as `GITHUB_TOKEN`, so GitHub doesn't limit the planner's reads of cactbot's timelines.
 11. **Discord:**
     - a webhook on the announcements channel, as `DISCORD_WEBHOOK_URL` (production only);
     - turn on the server widget;
     - the bot token as `DISCORD_BOT_TOKEN`.
+12. **GitHub (optional):** a fine-grained personal access token with public repositories' read access only and no permissions, as `GITHUB_TOKEN`, so GitHub doesn't limit the planner's reads of cactbot's timelines. When it expires, the planner reads them unsigned until it's replaced.
 
 ## Backups
 

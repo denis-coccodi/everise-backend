@@ -29,10 +29,6 @@ const FIGHT_FILE =
 const CHECK_MS = 60 * 60 * 1000;
 const BATCH = 3;
 const MAX_ATTEMPTS = 3;
-// How GitHub's API says it's limiting requests: without a token it allows
-// 60 an hour per IP address, which the Worker shares with others on
-// Cloudflare's. The copy is kept as it is, and asked for again later.
-const LIMITED = new Set([403, 429]);
 // Long enough for one run; a run that died leaves it to lapse.
 const LEASE_MS = 90 * 1000;
 const SYNC = 'plannerScriptsSync';
@@ -59,6 +55,21 @@ interface SyncDoc extends Doc {
   files?: Record<string, string>;
   pending?: {path: string; sha: string; attempts: number}[];
   until?: number;
+}
+
+// Whether GitHub's API is limiting requests: without a token it allows 60
+// an hour per IP address, which the Worker shares with others on
+// Cloudflare's. It answers 429, or 403 with none left or a time to retry;
+// any other 403 is a refusal, and fails. The copy is kept as it is, and
+// asked for again later.
+function limiting(response: Awaited<ReturnType<CactbotFetch>>) {
+  const {status, headers} = response;
+  return (
+    status === 429 ||
+    (status === 403 &&
+      (headers.get('x-ratelimit-remaining') === '0' ||
+        headers.get('retry-after') !== null))
+  );
 }
 
 // Keeps the fights' scripts as cactbot has them, on the Worker's cron
@@ -123,7 +134,7 @@ class ScriptsSync {
       },
     });
     if (head.status === 304) return this.save({...state, checkedAt: now});
-    if (LIMITED.has(head.status)) return this.limited(state, now);
+    if (limiting(head)) return this.limited(state, now);
     if (!head.ok)
       throw new Error(`GitHub answered ${head.status} for cactbot's commit`);
     const commit = String(
@@ -134,7 +145,7 @@ class ScriptsSync {
       `${API}/git/trees/${commit}:${DATA}?recursive=1`,
       {headers: HEADERS},
     );
-    if (LIMITED.has(response.status)) return this.limited(state, now);
+    if (limiting(response)) return this.limited(state, now);
     if (!response.ok)
       throw new Error(`GitHub answered ${response.status} for ${DATA}`);
     const tree = JSON.parse(await response.text()) as {

@@ -216,6 +216,29 @@ describe('POST /api/planner/scripts/sync', () => {
     },
   );
 
+  test("keeps the old commit when GitHub's API limits the listing of a new one", async () => {
+    await sync();
+    const before = await db.get<any>('plannerScriptsSync', 'cactbot');
+    cactbot.limiting = 429;
+    cactbot.limitingTrees = true;
+    cactbot.commit = 'b'.repeat(40);
+
+    expect((await sync()).body).toMatchObject({
+      commit: 'a'.repeat(40),
+      limited: true,
+    });
+    expect(await db.get('plannerScriptsSync', 'cactbot')).toMatchObject({
+      commit: 'a'.repeat(40),
+      etag: before?.etag,
+    });
+  });
+
+  test("fails on a refusal that isn't GitHub limiting requests", async () => {
+    cactbot.refusing = true;
+
+    expect((await sync()).status).toBe(500);
+  });
+
   test.each([[null], ['not-the-key']])(
     'needs the refresh key (%s)',
     async key => {
