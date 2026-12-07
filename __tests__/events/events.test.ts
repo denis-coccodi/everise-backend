@@ -180,10 +180,22 @@ describe('GET /api/events', () => {
     expect(summary).toEndWith('word…');
   });
 
+  test('keeps a link's words when its address has brackets', async () => {
+    partake.events = [
+      event({
+        description: 'See [the wiki](https://en.wikipedia.org/wiki/Foo_(bar)) now.',
+      }),
+    ];
+
+    const {summary} = (await events()).body.events[0];
+
+    expect(summary).toBe('See the wiki now.');
+  });
+
   test('summarises a description full of brackets quickly', async () => {
     partake.events = [
-      // No closing bracket: the old patterns took over 2 s on this.
-      event({description: `${'[]('.repeat(50000)} ok`}),
+      // No closing bracket: the old patterns took about 9 s on this.
+      event({description: `${'[]('.repeat(100000)} ok`}),
     ];
     const started = Date.now();
 
