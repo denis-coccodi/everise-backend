@@ -180,6 +180,19 @@ describe('GET /api/events', () => {
     expect(summary).toEndWith('word…');
   });
 
+  test('summarises a description full of brackets quickly', async () => {
+    partake.events = [
+      // No closing bracket: the old patterns took over 2 s on this.
+      event({description: `${'[]('.repeat(50000)} ok`}),
+    ];
+    const started = Date.now();
+
+    const {summary} = (await events()).body.events[0];
+
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(summary).toStartWith('[](');
+  });
+
   test('reads Partake at most every five minutes', async () => {
     partake.events = [event()];
 
