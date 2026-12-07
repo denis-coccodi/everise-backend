@@ -180,10 +180,11 @@ describe('GET /api/events', () => {
     expect(summary).toEndWith('word…');
   });
 
-  test('keeps a link's words when its address has brackets', async () => {
+  test('keeps the words of a link whose address has brackets', async () => {
     partake.events = [
       event({
-        description: 'See [the wiki](https://en.wikipedia.org/wiki/Foo_(bar)) now.',
+        description:
+          'See [the wiki](https://en.wikipedia.org/wiki/Foo_(bar)) now.',
       }),
     ];
 
