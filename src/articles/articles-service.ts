@@ -294,7 +294,7 @@ class ArticlesService {
     const articleDocs = await this.db.find<ArticleDoc>(this.articlesCollection);
 
     const tags = [...new Set(articleDocs.map(doc => doc.tags).flat())];
-    tags.sort();
+    tags.sort((a, b) => a.localeCompare(b));
     return tags;
   }
 

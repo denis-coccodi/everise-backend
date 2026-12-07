@@ -55,7 +55,7 @@ class PartyFinderBoard implements PartyFinderSource {
   async board(dataCentre: DataCentre): Promise<Board | null> {
     if (this.now().getTime() - this.attemptedAt >= REFRESH_MS) {
       await this.refresh();
-    } else if (this.refreshing) {
+    } else if (this.refreshing !== undefined) {
       await this.refreshing;
     }
     if (!this.snapshot) return null;
