@@ -2940,6 +2940,78 @@
         }
       }
     },
+    "/api/planner/strategies": {
+      "get": {
+        "tags": [
+          "planner"
+        ],
+        "summary": "The fights wtfdig has strategies for",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The fights.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrategyIndexResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/planner/strategies/{fight}": {
+      "get": {
+        "tags": [
+          "planner"
+        ],
+        "summary": "A fight's strategies (from wtfdig)",
+        "parameters": [
+          {
+            "name": "fight",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!index$)[a-z0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The strategies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrategyFightResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profile-images/{id}": {
       "get": {
         "tags": [
@@ -10821,6 +10893,67 @@
         "required": [
           "synced",
           "message"
+        ],
+        "additionalProperties": false
+      },
+      "StrategyFightResponse": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "strategies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "key",
+          "patch",
+          "title",
+          "strategies"
+        ],
+        "additionalProperties": false
+      },
+      "StrategyIndexResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "encounters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "commit",
+          "license",
+          "encounters"
         ],
         "additionalProperties": false
       },

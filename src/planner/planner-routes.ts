@@ -12,6 +12,7 @@ import {ReportsService} from './reports-service';
 import {ClearsService} from './clears-service';
 import {ScriptsRouter} from './scripts/scripts-router';
 import {PicturesRouter} from './strategies/pictures-router';
+import {StrategiesRouter} from './strategies/strategies-router';
 import {ScriptsService} from './scripts/scripts-service';
 import {CactbotFetch, ScriptsSync} from './scripts/scripts-sync';
 import {FflogsSettings} from './fflogs-model';
@@ -22,7 +23,7 @@ import {FightKinds} from './fight-report-model';
 interface PlannerParts {
   auth: Auth;
   db: Db;
-  // Where the fight strategy pictures are kept (R2 in the Worker).
+  // Where the fight strategies and their pictures are kept (R2 in the Worker).
   files: FileStore;
   // The site's FFLogs API client, and how the planner reaches FFLogs.
   settings: FflogsSettings;
@@ -81,6 +82,7 @@ function plannerRoutes(parts: PlannerParts) {
       new CatalogRouter(catalog, parts.refreshKey).router,
       new ScriptsRouter(scripts, sync, parts.refreshKey).router,
       new PicturesRouter(parts.files).router,
+      new StrategiesRouter(parts.files).router,
     ],
     readScripts: sync && (async () => void (await sync.sync())),
   };
