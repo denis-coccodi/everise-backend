@@ -82,13 +82,13 @@ Each run leaves one smoke-test user in the staging database and sends one email.
 - Calls `POST /api/duties/refresh`, then `POST /api/duties/refresh/images` until every image is downloaded. Then it rebuilds the planner's action catalog.
 - Run it after every game patch.
 
-### Update fight strategy pictures from wtfdig (`wtfdig-pictures.yaml`)
+### Update fight strategies from wtfdig (`wtfdig.yaml`)
 
-- Runs every day at 04:47 UTC, and by hand.
-- Brings the fight planner's strategy pictures from [wtfdig](https://wtfdig.info) up to date in both R2 buckets (staging's, then production's), under `wtfdig/` (`scripts/wtfdig-pictures.mjs`).
-- Downloads and uploads only the new and changed pictures: each bucket's `wtfdig/manifest.json` lists the ones it holds. A bucket without a manifest gets every picture.
-- Uploads 250 pictures at a time with a pause in between (about 1,200 Cloudflare API requests are allowed per 5 minutes), so a bucket's first fill takes a few minutes.
-- Runs before the frontend's daily wtfdig data update, so the pictures are up before the data that names them.
+- Runs every day at 04:47 UTC for both buckets, and by hand for staging, production or both (by the repository owner).
+- Reads the fight planner's strategies from [wtfdig](https://wtfdig.info) as data (`scripts/wtfdig-import.mjs`: wtfdig's fight files are parsed, never run), then brings each R2 bucket up to date: the strategy pictures under `wtfdig/` first, then the data under `wtfdig-data/`, which `GET /api/planner/strategies` serves.
+- Uploads only what's new or changed (`scripts/wtfdig-changes.mjs`): each bucket's `wtfdig/manifest.json` lists what it holds. A bucket without a manifest gets everything, 250 files at a time with a pause in between (about 1,200 Cloudflare API requests are allowed per 5 minutes), so a first fill takes a few minutes.
+- Checks the frontend's `STRATEGY_ALIASES` (read from its `main`) against the new data: a fight whose data no longer has a mechanic they name keeps its old data, with a warning on the run. Fix the alias in the frontend, then run it again.
+- New fights on wtfdig are listed in the run's summary: each is imported once its FFLogs encounters are added to `FIGHTS` in the import script.
 
 ### Dependabot
 Opens update PRs every Monday: one for all minor and patch updates, and one per major update. They're merged like any PR once `test` passes.

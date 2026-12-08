@@ -1,0 +1,100 @@
+name: Update fight strategies from wtfdig
+
+# Every day, and by hand (Actions → Update fight strategies from wtfdig → Run
+# workflow → pick the target): brings the fight planner's strategies from
+# wtfdig up to date in R2, for the backend to serve. scripts/wtfdig-import.mjs
+# reads wtfdig's fights as data (never running them); scripts/wtfdig-changes.mjs
+# lists what each bucket lacks against its wtfdig/manifest.json. Then the new
+# and changed pictures go up under wtfdig/, then the data under wtfdig-data/
+# (so the data never names a missing picture), then the manifest. A bucket
+# without a manifest gets everything. The daily run does both buckets.
+#
+# A fight whose new data no longer has a mechanic the frontend's
+# STRATEGY_ALIASES name keeps its old data, with a warning: fix the alias in
+# the frontend, then run this again.
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which bucket to update
+        type: choice
+        options: [both, staging, production]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wtfdig
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # By hand, only the repository owner may run it.
+    if: github.event_name == 'schedule' || github.actor == 'denis-coccodi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read wtfdig
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/wtfdig"
+          commit=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/mczub/wtfdig/commits/main | jq -r .sha)
+          echo "COMMIT=$commit" >> "$GITHUB_ENV"
+          node scripts/wtfdig-import.mjs "$out" "$commit"
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload what changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TARGET: ${{ inputs.target || 'both' }}
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/wtfdig"
+          case "$TARGET" in
+            staging) buckets=everise-images-staging ;;
+            production) buckets=everise-images ;;
+            *) buckets="everise-images-staging everise-images" ;;
+          esac
+          # Cloudflare's API takes about 1,200 requests in 5 minutes, one per
+          # file: a bucket's first fill (about 900 pictures) goes up 250 at a
+          # time, with a pause before each batch after the run's first.
+          batch=250
+          uploaded=false
+          # put <bucket> <list> <content type>: uploads a list in batches.
+          put() {
+            count=$(jq length "$2")
+            [ "$count" = 0 ] && return 0
+            for start in $(seq 0 "$batch" $((count - 1))); do
+              if [ "$uploaded" = true ]; then sleep 90; fi
+              jq ".[$start:$((start + batch))]" "$2" > "$out/batch.json"
+              npx wrangler r2 bulk put "$1" --remote --filename "$out/batch.json" --content-type "$3"
+              uploaded=true
+            done
+          }
+          echo >> "$GITHUB_STEP_SUMMARY"
+          for bucket in $buckets; do
+            rm -f "$out/had.json"
+            if ! npx wrangler r2 object get "$bucket/wtfdig/manifest.json" --remote --file "$out/had.json"; then
+              echo "::notice::No manifest in $bucket yet: everything goes up."
+              rm -f "$out/had.json"
+            fi
+            node scripts/wtfdig-changes.mjs "$out/had.json" "$out" "$COMMIT" | tee "$out/line.txt"
+            echo "- $bucket: $(cat "$out/line.txt")" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$(jq length "$out/upload-pictures.json")" != 0 ] || [ "$(jq length "$out/upload-data.json")" != 0 ]; then
+              put "$bucket" "$out/upload-pictures.json" image/webp
+              put "$bucket" "$out/upload-data.json" application/json
+              # Written last: a failed upload is tried again on the next run.
+              npx wrangler r2 object put "$bucket/wtfdig/manifest.json" --remote --file "$out/manifest.json" --content-type application/json
+            fi
+          done
