@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           out="$RUNNER_TEMP/wtfdig"
-          commit=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/mczub/wtfdig/commits/main | jq -r .sha)
+          commit=$(curl -fsSL --proto "=https" -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/mczub/wtfdig/commits/main | jq -r .sha)
           echo "COMMIT=$commit" >> "$GITHUB_ENV"
           node scripts/wtfdig-import.mjs "$out" "$commit"
           cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
