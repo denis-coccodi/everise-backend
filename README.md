@@ -39,5 +39,5 @@ npm run orchestrator       # Claude Code's orchestrator, with the frontend in sc
 - **[Documentation](https://everise.dev/docs/backend/)** (`docs/`): architecture, the API, the data model,
   authentication, settings, operations (environments, CI/CD, deploying, staging access, one-time setup) and each
   feature.
-- **[Skills](.claude/skills)** and **[agents](.claude/agents)**: how work is done here, for people and Claude alike;
+- **[Skills](.claude/skills)**: how work is done here, for people and Claude alike; the agents and the
   shared ones come from the [everise plugin](https://github.com/denis-coccodi/everise-agents). Start with `CLAUDE.md`.
