@@ -32,18 +32,18 @@ Work that spans several PRs merges switched off in production behind `FEATURES` 
 
 ### Claude agents
 
-The repository carries its own Claude Code agents in `.claude/agents/`:
+The Claude Code agents, and what else this repository shares with `everise-frontend`, come from the `everise` plugin, in its own repository, [everise-agents](https://github.com/denis-coccodi/everise-agents), switched on in `.claude/settings.json`. The repository keeps its own rules in `CLAUDE.md` and `.claude/skills/`, which the agents read from its files when they work here.
 
 | Agent | Does |
 |---|---|
-| `backend-dev` | Makes one change (code, tests, affected docs) and opens its PR. |
-| `docs-writer` | Docs-only changes to `docs/`. |
-| `reviewer` | Reviews a PR before it merges. Read-only. |
-| `ci-doctor` | Finds out why an Actions run failed. Read-only. |
+| `everise:backend-dev` | Makes one backend change (code, tests, affected docs) and opens its PR. |
+| `everise:docs-writer` | Docs-only changes to `docs/` (either repository). |
+| `everise:reviewer` | Reviews a PR before it merges, against the rules of its repository. Read-only. |
+| `everise:ci-doctor` | Finds out why an Actions run failed. Read-only. |
 
-What it shares with `everise-frontend` comes from the `everise` plugin, in its own repository, [everise-agents](https://github.com/denis-coccodi/everise-agents), switched on in `.claude/settings.json`:
+The plugin also has `everise:frontend-dev` and `everise:planner-bench` for the frontend, and:
 
-- **`everise:orchestrator`:** plans work across both repositories and hands it to their agents, each in its own worktree; keeps a work board in `.claude/board.md` (ignored by git); merges what the user approved. Edits no code. Start it from the main checkout with `npm run orchestrator`, which runs `claude --agent everise:orchestrator --add-dir ../everise-frontend` (it needs `claude` on the `PATH`). The added folder brings the frontend's agents and skills along, which a setting can't do; started without it, the orchestrator says so and stops.
+- **`everise:orchestrator`:** plans work across both repositories and hands it to the agents, each in its own worktree; keeps a work board in `.claude/board.md` (ignored by git); merges what the user approved. Edits no code. Start it from the main checkout with `npm run orchestrator`, which runs `claude --agent everise:orchestrator --add-dir ../everise-frontend` (it needs `claude` on the `PATH`). The added folder puts the frontend's checkout in reach, which a setting can't do; started without it, the orchestrator says so and stops.
 - **`everise:workspace`:** a skill with the rules for working across both repositories: one git worktree per change, who owns a checkout, ports, the order of a change across both.
 - **The guard hook**, before every shell command. It blocks the git commands that trample other sessions' work (`git add -A`, `git stash`, `reset --hard`, force pushes, commits or pushes to `main`), branches not named `feature/`, `bugfix/` or `hotfix/`, production tags not named `prod-YYYY-MM-DD-HHMM`, `gh pr merge` before `test` passed, writes to branch protection, and `prettier --write` on a folder. It asks first before a deploy by hand or a write to production. A production deploy of the frontend that brings new pages (a route, or a feature switched on in production, since its last `prod-*` tag) is stopped once, naming them, so each is made crawlable from the frontend's Worker first.
 - **The session-start hook**, which tells each new session its checkout, branch, uncommitted files and the repository's other worktrees.
