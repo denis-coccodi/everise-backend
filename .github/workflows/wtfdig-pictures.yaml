@@ -1,0 +1,56 @@
+name: Update fight strategy pictures from wtfdig
+
+# Every day, and by hand (Actions → Update fight strategy pictures from wtfdig
+# → Run workflow): brings the fight planner's strategy pictures in both R2
+# buckets (staging's, then production's) up to date with wtfdig's latest
+# commit, under wtfdig/ (scripts/wtfdig-pictures.mjs). Only the new and
+# changed pictures are downloaded and uploaded: each bucket's
+# wtfdig/manifest.json says which it holds. A bucket without one gets every
+# picture. It runs before the frontend's daily wtfdig data update, so the
+# pictures are up before the data that names them.
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wtfdig-pictures
+  cancel-in-progress: false
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Upload the new and changed pictures
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          commit=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/mczub/wtfdig/commits/main | jq -r .sha)
+          out="$RUNNER_TEMP/wtfdig"
+          for bucket in everise-images-staging everise-images; do
+            rm -f "$out/had.json"
+            mkdir -p "$out"
+            if ! npx wrangler r2 object get "$bucket/wtfdig/manifest.json" --remote --file "$out/had.json"; then
+              echo "::notice::No picture manifest in $bucket yet: every picture goes up."
+              rm -f "$out/had.json"
+            fi
+            node scripts/wtfdig-pictures.mjs "$out/had.json" "$out" "$commit" | tee "$out/line.txt"
+            echo "- $bucket: $(cat "$out/line.txt")" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$(jq length "$out/upload.json")" != 0 ]; then
+              npx wrangler r2 bulk put "$bucket" --remote --filename "$out/upload.json" --content-type image/webp
+              # Written last: a failed upload is tried again on the next run.
+              npx wrangler r2 object put "$bucket/wtfdig/manifest.json" --remote --file "$out/manifest.json" --content-type application/json
+            fi
+          done
