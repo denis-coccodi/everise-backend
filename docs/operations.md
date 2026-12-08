@@ -87,6 +87,7 @@ Each run leaves one smoke-test user in the staging database and sends one email.
 - Runs every day at 04:47 UTC, and by hand.
 - Brings the fight planner's strategy pictures from [wtfdig](https://wtfdig.info) up to date in both R2 buckets (staging's, then production's), under `wtfdig/` (`scripts/wtfdig-pictures.mjs`).
 - Downloads and uploads only the new and changed pictures: each bucket's `wtfdig/manifest.json` lists the ones it holds. A bucket without a manifest gets every picture.
+- Uploads 250 pictures at a time with a pause in between (about 1,200 Cloudflare API requests are allowed per 5 minutes), so a bucket's first fill takes a few minutes.
 - Runs before the frontend's daily wtfdig data update, so the pictures are up before the data that names them.
 
 ### Dependabot
