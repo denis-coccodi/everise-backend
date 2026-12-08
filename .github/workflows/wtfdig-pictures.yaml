@@ -39,6 +39,11 @@ jobs:
           set -o pipefail
           commit=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/mczub/wtfdig/commits/main | jq -r .sha)
           out="$RUNNER_TEMP/wtfdig"
+          # Cloudflare's API takes about 1,200 requests in 5 minutes, one per
+          # picture: a bucket's first fill (about 900) goes up 250 at a time,
+          # with a pause before each batch after the run's first.
+          batch=250
+          uploaded=false
           for bucket in everise-images-staging everise-images; do
             rm -f "$out/had.json"
             mkdir -p "$out"
@@ -48,8 +53,14 @@ jobs:
             fi
             node scripts/wtfdig-pictures.mjs "$out/had.json" "$out" "$commit" | tee "$out/line.txt"
             echo "- $bucket: $(cat "$out/line.txt")" >> "$GITHUB_STEP_SUMMARY"
-            if [ "$(jq length "$out/upload.json")" != 0 ]; then
-              npx wrangler r2 bulk put "$bucket" --remote --filename "$out/upload.json" --content-type image/webp
+            count=$(jq length "$out/upload.json")
+            if [ "$count" != 0 ]; then
+              for start in $(seq 0 "$batch" $((count - 1))); do
+                if [ "$uploaded" = true ]; then sleep 90; fi
+                jq ".[$start:$((start + batch))]" "$out/upload.json" > "$out/batch.json"
+                npx wrangler r2 bulk put "$bucket" --remote --filename "$out/batch.json" --content-type image/webp
+                uploaded=true
+              done
               # Written last: a failed upload is tried again on the next run.
               npx wrangler r2 object put "$bucket/wtfdig/manifest.json" --remote --file "$out/manifest.json" --content-type application/json
             fi
