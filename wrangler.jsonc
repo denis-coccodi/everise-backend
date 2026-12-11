@@ -77,8 +77,8 @@
     // stays under the account's free 10 GB.
     "UPLOAD_STORAGE_MB": "9216",
     // The features switched on (src/config.ts's FEATURES): in production only
-    // those released. The fight planner is still being built.
-    "FEATURES": ""
+    // those released.
+    "FEATURES": "planner"
     // TURNSTILE_SECRET_KEY (the bot check) is a secret:
     // `wrangler secret put TURNSTILE_SECRET_KEY`. So is GITHUB_TOKEN, which
     // signs the fight planner's calls to GitHub's API in (optional).

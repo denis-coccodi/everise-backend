@@ -11,7 +11,7 @@ Frontend: [Fight planner](/docs/frontend/features/fight-planner.html). Players' 
 The fight planner schedules a party's heals and mitigations for one pull of an Extreme, Savage or Ultimate fight, from that party's FFLogs report.
 
 - **Where the work happens:** the planning itself runs in the browser (the frontend's `libs/planner`). The backend (`src/planner`) reads FFLogs and keeps what it read.
-- **Behind a flag:** it's behind the `planner` feature flag, on in staging and off in production, where its endpoints answer 404.
+- **Behind a flag:** it's behind the `planner` feature flag, on in staging and in production; where it is off, its endpoints answer 404.
 - **Separate module:** it's kept apart from the rest of the backend, so it can move to a project of its own later.
 
 The repository's `fight-planner` skill has the full design.
