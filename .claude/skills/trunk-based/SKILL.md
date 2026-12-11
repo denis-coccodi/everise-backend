@@ -17,8 +17,8 @@ The frontend (`../everise-frontend`) works the same way, with its own flags in i
 
 | Where | Value |
 | --- | --- |
-| `wrangler.jsonc`, staging `vars` | every feature being built (`planner`) |
-| `wrangler.jsonc`, top-level `vars` (production) | only the released ones (`""` today) |
+| `wrangler.jsonc`, staging `vars` | every feature being built, and the released ones (`planner`) |
+| `wrangler.jsonc`, top-level `vars` (production) | only the released ones (`planner` today) |
 | `__tests__/utils/env.ts` | every feature, so the tests and `openapi.json` cover them all |
 | `.dev.vars` (local) | whatever you are working on |
 
