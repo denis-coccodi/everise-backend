@@ -17,7 +17,7 @@ describe('GET /api/planner/strategies', () => {
     title: 'The Unmaking (Extreme)',
     strategies: [{stratName: 'hector', strats: []}],
   };
-  const setUp = async (features?: 'planner'[]) => {
+  const setUp = async () => {
     const files = new MemoryFileStore();
     const json = (value: unknown) =>
       new TextEncoder().encode(JSON.stringify(value));
@@ -25,7 +25,6 @@ describe('GET /api/planner/strategies', () => {
     await files.put('wtfdig-data/ex8.json', json(fight));
     return createApp(db, undefined, undefined, undefined, {
       fileStore: files,
-      ...(features ? {features} : {}),
     });
   };
 
@@ -80,13 +79,5 @@ describe('GET /api/planner/strategies', () => {
       "That isn't a fight wtfdig covers.",
     ]);
     expect(index.status).toBe(422);
-  });
-
-  test('is not there with the planner switched off', async () => {
-    const response = await request(await setUp([])).get(
-      '/api/planner/strategies',
-    );
-
-    expect(response.status).toBe(404);
   });
 });

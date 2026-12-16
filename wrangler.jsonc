@@ -77,8 +77,8 @@
     // stays under the account's free 10 GB.
     "UPLOAD_STORAGE_MB": "9216",
     // The features switched on (src/config.ts's FEATURES): in production only
-    // those released.
-    "FEATURES": "planner"
+    // those released. None today.
+    "FEATURES": ""
     // TURNSTILE_SECRET_KEY (the bot check) is a secret:
     // `wrangler secret put TURNSTILE_SECRET_KEY`. So is GITHUB_TOKEN, which
     // signs the fight planner's calls to GitHub's API in (optional).
@@ -143,7 +143,7 @@
         // Staging's share of the account's free 10 GB of R2 (see above).
         "UPLOAD_STORAGE_MB": "1024",
         // Staging has every feature being built switched on (see above).
-        "FEATURES": "planner"
+        "FEATURES": ""
       }
     }
   }

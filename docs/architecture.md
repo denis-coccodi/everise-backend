@@ -62,4 +62,4 @@ The market history uses each Durable Object's own alarms instead of the cron. Ev
 
 ## Feature flags
 
-`FEATURES` lists the features switched on in a deployment, and `src/config.ts` names the ones that can be switched. A feature's routes are mounted only when it's on. Staging turns on everything being built, production only what's released, and the tests turn on everything. Today the only flag is `planner`.
+`FEATURES` lists the features switched on in a deployment, and `src/config.ts` names the ones that can be switched. A feature's routes are mounted only when it's on. Staging turns on everything being built, production only what's released, and the tests turn on everything. No feature is behind a flag today.

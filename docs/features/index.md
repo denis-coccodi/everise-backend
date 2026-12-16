@@ -18,5 +18,5 @@ How each feature works inside the backend. Each has a [frontend twin](/docs/fron
 | [The Waking Sands](waking-sands.md) | `src/waking-sands` | Workers AI | Members |
 | [Notifications and live updates](notifications-and-live.md) | `src/notifications`, `src/live` | Site activity | Members; everyone connected |
 | [Duty Roulette and game data](roulette-and-game-data.md) | `src/duties`, `src/roulette-posts` | XIVAPI | Everyone |
-| [Fight planner](fight-planner.md) | `src/planner` | FFLogs v2 API | Members; guests limited (`planner` flag) |
+| [Fight planner](fight-planner.md) | `src/planner` | FFLogs v2 API | Members; guests limited |
 | [Admin](admin.md) | `src/admin` | `ADMIN_EMAILS` | Admins |

@@ -107,16 +107,10 @@ jobs:
           cp response.json images.json
 
           # 3. The fight planner's action catalog, checked against the tooltips.
-          #    A 404 means the planner is switched off on this backend (FEATURES).
           status=$(post /api/planner/catalog/refresh "$@")
-          if [ "$status" = 404 ]; then
-            echo "::notice::The fight planner is switched off on $TARGET: no catalog to build."
-            echo '{"changed":[]}' > catalog.json
-          else
-            cat response.json; echo
-            fail_on "$status" "Catalog refresh"
-            cp response.json catalog.json
-          fi
+          cat response.json; echo
+          fail_on "$status" "Catalog refresh"
+          cp response.json catalog.json
           jq -r '.changed[] | "::warning::Fight planner action \(.name) (\(.id)): its tooltip no longer has \(.missing | join(", ")). Check its effects in src/planner/catalog."' catalog.json
 
           # 4. The fights' scripts, from cactbot's raidboss timelines. The

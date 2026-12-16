@@ -51,7 +51,7 @@ Plain settings are in `wrangler.jsonc`, per environment. Secrets are set with `n
 | `DISCORD_GUILD_ID` | The server whose widget the home page shows | |
 | `DISCORD_BOT_TOKEN` | Reads the relayed channels | yes |
 | `DISCORD_WEEKLY_CHANNEL_ID`, `DISCORD_HUNTS_CHANNEL_ID`, `DISCORD_HUNT_SOURCES` | The relayed channels | |
-| `FEATURES` | Feature flags switched on: `planner` on staging, none in production today | |
+| `FEATURES` | Feature flags switched on: none today | |
 | `WAKING_SANDS_DAILY_NEURONS` | Workers AI budget per day: 8,000 in production, 1,500 on staging | |
 
 ## Testing
