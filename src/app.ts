@@ -298,6 +298,7 @@ function createApp(
       auth,
       usersService,
       new LodestoneService(db, lodestone, now),
+      dutiesService,
     ).router,
   );
 

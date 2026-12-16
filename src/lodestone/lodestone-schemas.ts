@@ -3,7 +3,13 @@ import {responseSchema} from '../api';
 
 const JobLevelSchema = responseSchema(
   'JobLevel',
-  z.strictObject({name: z.string(), level: z.number().int()}),
+  z.strictObject({
+    name: z.string(),
+    level: z.number().int(),
+    // A combat job's framed icon (a game image, GET /api/images/:id);
+    // classes, crafters and gatherers have none.
+    icon: z.number().int().optional(),
+  }),
 );
 
 // A member's character as their public Lodestone page shows it.
