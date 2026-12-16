@@ -42,7 +42,7 @@ Frontend: [Posts, comments and media](/docs/frontend/features/posts-and-media.ht
 
 ## Characters from the Lodestone
 
-- `GET /api/profiles/:id/character` (members) answers the character a member entered (name and world) as their public Lodestone page shows it: portrait, title, race, clan, nameday, guardian, city-state, Grand Company, free company, the job they had on and every job's level.
+- `GET /api/profiles/:id/character` (members) answers the character a member entered (name and world) as their public Lodestone page shows it: portrait, title, race, clan, nameday, guardian, city-state, Grand Company, free company, the job they had on and every job's level. Combat jobs come with the game's framed job icon (`icon`, an image id for `GET /api/images/:id`, from the jobs the game data refresh keeps, matched by name); classes, crafters and gatherers have none.
 - **Reading the Lodestone:** it has no API, so `src/lodestone/lodestone-page.ts` reads the search page (the exact name on that world) and the character's page by their class names. A change to the Lodestone's layout breaks it there.
 - **Kept:** in `lodestoneCharacters`, per name and world, for a day; a name the Lodestone doesn't know for an hour. While the Lodestone can't be read (maintenance) the kept character is answered, however old; without one, 502.
 - **Not checked:** nothing proves the character is the member's own; they show whatever they entered.

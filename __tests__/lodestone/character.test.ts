@@ -40,6 +40,13 @@ const characterOf = (id: string, token?: string) => {
 };
 
 describe('GET /api/profiles/:id/character', () => {
+  beforeAll(async () => {
+    // The game's jobs, with their icons.
+    await request(app)
+      .post('/api/duties/refresh')
+      .set('X-Refresh-Key', process.env.DUTIES_REFRESH_KEY!)
+      .expect(200);
+  });
   beforeEach(() => {
     lodestone.reset();
     lodestone.characters = [
@@ -75,11 +82,12 @@ describe('GET /api/profiles/:id/character', () => {
       cityState: 'Limsa Lominsa',
       grandCompany: {name: 'Maelstrom', rank: 'Storm Captain'},
       freeCompany: {id: '9232', name: 'Everise'},
+      // The game's icons for the jobs it knows (the fake has no machinist).
       activeJob: {name: 'Machinist', level: 100},
       jobs: [
         {name: 'Machinist', level: 100},
-        {name: 'Paladin', level: 90},
-        {name: 'Blue Mage', level: 80},
+        {name: 'Paladin', level: 90, icon: 62119},
+        {name: 'Blue Mage', level: 80, icon: 62136},
       ],
     });
   });

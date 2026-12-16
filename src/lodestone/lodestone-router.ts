@@ -2,7 +2,9 @@ import * as express from 'express';
 import {route} from '../api';
 import {NotFoundError} from '../errors';
 import {Auth} from '../middleware';
+import {DutiesService} from '../duties';
 import {UsersService} from '../users';
+import {JobLevel} from './lodestone-model';
 import {LodestoneCharacterResponse} from './lodestone-schemas';
 import {LodestoneService} from './lodestone-service';
 
@@ -12,7 +14,23 @@ class LodestoneRouter {
     private readonly auth: Auth,
     private readonly usersService: UsersService,
     private readonly lodestone: LodestoneService,
+    private readonly duties: DutiesService,
   ) {}
+
+  // Each combat job's icon (a game image, GET /api/images/:id), by the
+  // name the Lodestone gives it. Classes, crafters and gatherers have none.
+  private async withIcons() {
+    const icons = new Map(
+      (await this.duties.getJobs()).jobs.map(job => [
+        job.name.toLowerCase(),
+        job.icon,
+      ]),
+    );
+    return (job: JobLevel) => {
+      const icon = icons.get(job.name.toLowerCase());
+      return icon ? {...job, icon} : job;
+    };
+  }
 
   get router() {
     const router = express.Router();
@@ -49,7 +67,16 @@ class LodestoneRouter {
             `The Lodestone has no ${member.characterName} on ${member.server}. Check the name and world in the settings.`,
           );
         }
-        res.json({character});
+        const withIcon = await this.withIcons();
+        res.json({
+          character: {
+            ...character,
+            ...(character.activeJob
+              ? {activeJob: withIcon(character.activeJob)}
+              : {}),
+            jobs: character.jobs.map(withIcon),
+          },
+        });
       },
     );
 
