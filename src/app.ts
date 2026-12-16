@@ -35,6 +35,7 @@ import {
 } from './users';
 import {CharactersService, wakingSandsRoutes} from './waking-sands';
 import {AppOptions} from './app-options-model';
+import {LodestoneRouter, LodestoneService} from './lodestone';
 
 // httpGet is how the app reaches XIVAPI and now is its clock; tests pass fakes.
 function createApp(
@@ -57,6 +58,8 @@ function createApp(
     universalis = (url, init) => fetch(url, init),
     venues = url => fetch(url),
     events = url => fetch(url),
+    lodestone = url =>
+      fetch(url, {headers: {'User-Agent': 'Everise (+https://everise.dev)'}}),
     fflogs = {settings: config.fflogs, fetch: (url, init) => fetch(url, init)},
     cactbot = githubFetch(config.githubToken),
     turnstile = config.turnstile,
@@ -289,6 +292,14 @@ function createApp(
   app.use('/api', mediaRouter);
 
   app.use('/api', profilesRouter);
+  app.use(
+    '/api',
+    new LodestoneRouter(
+      auth,
+      usersService,
+      new LodestoneService(db, lodestone, now),
+    ).router,
+  );
 
   app.use('/api', ...articleRouters);
   app.use('/api', new NotificationsRouter(auth, notifications).router);

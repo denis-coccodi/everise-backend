@@ -75,6 +75,7 @@ Each endpoint is defined once with `route()` (`src/api`): its method and path, w
 | GET | `/api/tags` | | List tags |
 | GET | `/api/profiles/:id` | optional | A member's profile, or a character's (`character:<id>`) |
 | POST / DELETE | `/api/profiles/:id/follow` | required | Follow or unfollow |
+| GET | `/api/profiles/:id/character` | required | The member's character as the Lodestone shows it |
 | POST | `/api/media` | required | Upload an image or GIF (the file as the body) |
 | GET | `/api/media/:id` | | An uploaded image or GIF |
 | GET | `/api/gifs/available` | | Whether GIF search is set up |

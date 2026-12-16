@@ -12,6 +12,7 @@ import {OAuthFetch, SocialLoginSettings} from './social-login';
 import {TurnstileFetch} from './turnstile';
 import {PwnedFetch} from './users';
 import {VenuesFetch} from './venues';
+import {LodestoneFetch} from './lodestone';
 import {LoadBundledPicture, CharacterModel} from './waking-sands';
 
 interface AppJobs {
@@ -68,6 +69,8 @@ interface AppOptions {
   venues?: VenuesFetch;
   // How the app reaches Partake for the community events.
   events?: EventsFetch;
+  // How the app reaches the Lodestone for members' characters.
+  lodestone?: LodestoneFetch;
   // The fight planner's FFLogs API client, how the app reaches FFLogs, and
   // where pulls are read (in the Worker, a Durable Object).
   fflogs?: {settings: FflogsSettings; fetch: FflogsFetch; pulls?: PullSource};
