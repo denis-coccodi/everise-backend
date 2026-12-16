@@ -40,6 +40,14 @@ Frontend: [Posts, comments and media](/docs/frontend/features/posts-and-media.ht
 - `GET /api/profile-images/:id` serves the picture with its detected type, `nosniff` and a sandboxing CSP, cached for a year (each upload gets a new id).
 - `DELETE /api/user/image` goes back to the default picture.
 
+## Characters from the Lodestone
+
+- `GET /api/profiles/:id/character` (members) answers the character a member entered (name and world) as their public Lodestone page shows it: portrait, title, race, clan, nameday, guardian, city-state, Grand Company, free company, the job they had on and every job's level.
+- **Reading the Lodestone:** it has no API, so `src/lodestone/lodestone-page.ts` reads the search page (the exact name on that world) and the character's page by their class names. A change to the Lodestone's layout breaks it there.
+- **Kept:** in `lodestoneCharacters`, per name and world, for a day; a name the Lodestone doesn't know for an hour. While the Lodestone can't be read (maintenance) the kept character is answered, however old; without one, 502.
+- **Not checked:** nothing proves the character is the member's own; they show whatever they entered.
+- 404 when the member has no character, or the Lodestone has none of that name on that world.
+
 ## GIF search
 
 - `GET /api/gifs?q=…&offset=…` (members) is GIPHY's search, or trending GIFs without `q`, rated PG-13 at most, 24 a page.

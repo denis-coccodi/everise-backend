@@ -19,6 +19,7 @@ import {VenuesFetch} from '../../src/venues';
 import {CharacterModel, ModelMessage} from '../../src/waking-sands';
 import {FakeCactbot} from './fake-cactbot';
 import {FakeFflogs} from './fake-fflogs';
+import {FakeLodestone} from './fake-lodestone';
 import {FakeXivApi} from './fake-xivapi';
 import {SqliteStorage} from './sqlite-storage';
 import {AppJobs} from '../../src/app-options-model';
@@ -34,6 +35,8 @@ const xivApi = new FakeXivApi();
 // FFLogs, for the fight planner.
 const fflogs = new FakeFflogs();
 const cactbot = new FakeCactbot();
+// The Lodestone, for members' characters.
+const lodestone = new FakeLodestone();
 
 // The app's clock. Tests that depend on the date set `clock.now`; undefined
 // means the real time.
@@ -434,6 +437,7 @@ const app = createApp(
     universalis: universalisFetch,
     venues: venuesFetch,
     events: eventsFetch,
+    lodestone: lodestone.fetch,
     fflogs: {
       settings: {clientId: 'fflogs-client', clientSecret: 'fflogs-secret'},
       fetch: fflogs.fetch,
@@ -462,6 +466,7 @@ export {
   giphy,
   lastConfirmationToken,
   live,
+  lodestone,
   mail,
   providers,
   marketOptions,

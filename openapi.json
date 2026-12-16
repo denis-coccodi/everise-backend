@@ -3099,6 +3099,51 @@
         }
       }
     },
+    "/api/profiles/{id}/character": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "A member's character, as the Lodestone shows them",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The character.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LodestoneCharacterResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles/{id}/follow": {
       "post": {
         "tags": [
@@ -7153,6 +7198,24 @@
         ],
         "additionalProperties": false
       },
+      "JobLevel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "name",
+          "level"
+        ],
+        "additionalProperties": false
+      },
       "JobsResponse": {
         "type": "object",
         "properties": {
@@ -7185,6 +7248,123 @@
           "dataVersion",
           "fetchedAt",
           "jobs"
+        ],
+        "additionalProperties": false
+      },
+      "LodestoneCharacter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "world": {
+            "type": "string"
+          },
+          "dataCentre": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "portrait": {
+            "type": "string"
+          },
+          "face": {
+            "type": "string"
+          },
+          "race": {
+            "type": "string"
+          },
+          "clan": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "nameday": {
+            "type": "string"
+          },
+          "guardian": {
+            "type": "string"
+          },
+          "cityState": {
+            "type": "string"
+          },
+          "grandCompany": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "rank"
+            ],
+            "additionalProperties": false
+          },
+          "freeCompany": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "activeJob": {
+            "$ref": "#/components/schemas/JobLevel"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobLevel"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "name",
+          "world",
+          "dataCentre",
+          "portrait",
+          "face",
+          "race",
+          "clan",
+          "gender",
+          "nameday",
+          "guardian",
+          "cityState",
+          "jobs"
+        ],
+        "additionalProperties": false
+      },
+      "LodestoneCharacterResponse": {
+        "type": "object",
+        "properties": {
+          "character": {
+            "$ref": "#/components/schemas/LodestoneCharacter"
+          }
+        },
+        "required": [
+          "character"
         ],
         "additionalProperties": false
       },

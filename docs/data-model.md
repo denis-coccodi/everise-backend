@@ -36,6 +36,7 @@ All data is in SQLite, in the storage of one instance (`everise`) of the `Everis
 | `sharedListings` | Party Finder listings shared until they end |
 | `relayedPosts`, `relayCursors` | Weekly and Hunts messages from Discord |
 | `fflogsReports`, `fflogsClears`, `plannerGuestLookups` | The fight planner's FFLogs reads, and guests' hourly lookups |
+| `lodestoneCharacters` | Members' characters as the Lodestone showed them, per name and world |
 | `chatUsage` | Workers AI Neurons spent per UTC day |
 | `siteStorage` | Bytes all uploads keep in R2, against `UPLOAD_STORAGE_MB` |
 

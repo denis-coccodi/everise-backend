@@ -13,6 +13,7 @@ export {
   jobs,
   lastConfirmationToken,
   live,
+  lodestone,
   mail,
   marketOptions,
   partake,
