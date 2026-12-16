@@ -1,5 +1,6 @@
 import {UpstreamError} from '../errors';
 import {fightTerritories} from './fight-territories';
+import {jobIconsOf} from './job-icons';
 import {
   ROULETTE_FLAGS,
   groupDuties,
@@ -153,6 +154,7 @@ class XivApiClient {
       .filter(({fields: f}) => isCombatJob(f))
       .sort((a, b) => Number(a.fields.UIPriority) - Number(b.fields.UIPriority))
       .map(({row_id, fields: f}) => toJob(row_id, f));
+    const jobIcons = jobIconsOf(jobRows.rows);
 
     return {
       dataVersion: dutyRows.version,
@@ -162,7 +164,8 @@ class XivApiClient {
       roulettes,
       rouletteIcon,
       jobs,
-      images: imagesOf(groups, roulettes, rouletteIcon, jobs),
+      jobIcons,
+      images: imagesOf(groups, roulettes, rouletteIcon, [...jobs, ...jobIcons]),
     };
   }
 

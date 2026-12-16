@@ -181,8 +181,8 @@ function defaultSheets(): Record<string, Row[]> {
         },
       },
     ],
-    // A class, a crafter, jobs of each discipline listed out of order, and a
-    // limited job.
+    // A class, a crafter, a gatherer, jobs of each discipline listed out of
+    // order, and a limited job.
     ClassJob: [
       job(1, 'gladiator', 'GLA', {JobIndex: 0, Role: 1, UIPriority: 2}),
       job(8, 'carpenter', 'CRP', {
@@ -190,6 +190,12 @@ function defaultSheets(): Record<string, Row[]> {
         Role: 0,
         'ClassJobCategory@as(raw)': 33,
         UIPriority: 101,
+      }),
+      job(16, 'miner', 'MIN', {
+        JobIndex: 0,
+        Role: 0,
+        'ClassJobCategory@as(raw)': 32,
+        UIPriority: 111,
       }),
       job(25, 'black mage', 'BLM', {
         Role: 3,

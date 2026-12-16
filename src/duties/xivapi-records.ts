@@ -150,6 +150,11 @@ function isCombatJob(f: Record<string, unknown>) {
   );
 }
 
+// The sheet's names are lower case ("white mage").
+function titleCase(name: string) {
+  return name.replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function toJob(id: number, f: Record<string, unknown>): Job {
   const magic = Number(f['ClassJobCategory@as(raw)']) === DISCIPLE_OF_MAGIC;
   const role =
@@ -158,8 +163,7 @@ function toJob(id: number, f: Record<string, unknown>): Job {
 
   return {
     id,
-    // The sheet's names are lower case ("white mage").
-    name: String(f.Name).replace(/\b\w/g, c => c.toUpperCase()),
+    name: titleCase(String(f.Name)),
     abbreviation: String(f.Abbreviation),
     role,
     startingLevel: Number(f.StartingLevel),
@@ -196,7 +200,7 @@ function imagesOf(
   groups: DutyGroup[],
   roulettes: Roulette[],
   rouletteIcon: number | null,
-  jobs: Job[],
+  jobs: {icon: number}[],
 ): ImageRef[] {
   const images = new Map<number, ImageRef>();
   const add = (id: number | null, format: ImageRef['format']) => {
@@ -315,6 +319,7 @@ export {
   toRoulette,
   isCombatJob,
   toJob,
+  titleCase,
   imageId,
   iconPath,
   iconsByName,

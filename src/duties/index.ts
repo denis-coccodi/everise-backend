@@ -1,4 +1,12 @@
-export {Duty, DutyData, DutyGroup, Finder, Job, Roulette} from './duty-model';
+export {
+  Duty,
+  DutyData,
+  DutyGroup,
+  Finder,
+  Job,
+  JobIcon,
+  Roulette,
+} from './duty-model';
 export {DutiesService} from './duties-service';
 export {FightKind} from './duty-model';
 export {DutiesRouter} from './duties-router';

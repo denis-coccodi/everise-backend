@@ -6,9 +6,12 @@ const JobLevelSchema = responseSchema(
   z.strictObject({
     name: z.string(),
     level: z.number().int(),
-    // A combat job's framed icon (a game image, GET /api/images/:id);
-    // classes, crafters and gatherers have none.
+    // Its framed icon (a game image, GET /api/images/:id), for every class
+    // and job the game data knows by that name.
     icon: z.number().int().optional(),
+    // Where the profile lists it: the Disciples of War and Magic, of the Hand
+    // and Land, or the limited jobs.
+    group: z.enum(['war-magic', 'hand-land', 'limited']),
   }),
 );
 
