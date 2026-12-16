@@ -8,7 +8,14 @@ import {groupId} from './group-ids';
 import {gameDayAt, gameWeekAt} from './resets';
 import {ImagesService} from './images-service';
 import {XivApiClient} from './xivapi-client';
-import {Duty, DutyGroup, DutyStatus, Job, Roulette} from './duty-model';
+import {
+  Duty,
+  DutyGroup,
+  DutyStatus,
+  Job,
+  JobIcon,
+  Roulette,
+} from './duty-model';
 import {FightKind} from './duty-model';
 
 // One full Frontline cycle.
@@ -23,6 +30,8 @@ interface RoulettesDoc extends Doc {
 
 interface JobsDoc extends Doc {
   jobs: Job[];
+  // Missing before the refresh that first kept them.
+  jobIcons?: JobIcon[];
 }
 
 interface FightsDoc extends Doc {
@@ -86,7 +95,10 @@ class DutiesService {
       roulettes: data.roulettes,
       icon: data.rouletteIcon,
     });
-    await this.db.create(this.jobsCollection, {jobs: data.jobs});
+    await this.db.create(this.jobsCollection, {
+      jobs: data.jobs,
+      jobIcons: data.jobIcons,
+    });
     await this.db.create(this.fightsCollection, {
       fights: data.fights,
       latestExpansion: data.latestExpansion,
@@ -237,6 +249,12 @@ class DutiesService {
       ...(await this.getRefreshInfo()),
       jobs: doc?.jobs ?? [],
     };
+  }
+
+  // Every class and job's framed icon by name, crafters and gatherers too.
+  async getJobIcons(): Promise<JobIcon[]> {
+    const [doc] = await this.db.find<JobsDoc>(this.jobsCollection);
+    return doc?.jobIcons ?? [];
   }
 
   private async getRefreshInfo(): Promise<RefreshInfo> {

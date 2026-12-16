@@ -47,11 +47,12 @@ function getImage(id: number) {
     .send();
 }
 
-// The images in the fake game data: the job icons (62100 + job id), the duty
+// The images in the fake game data: the job icons (62100 + job id; the
+// crafter's and gatherer's too, the class's is the Party Finder's), the duty
 // type icons, and the roulette and duty banners (112000 + duty row), plus
 // the Party Finder's: 9 class icons, 3 role icons, the beginners' sprout,
 // and the 9 category icons the fake duty types don't have already.
-const IMAGE_COUNT = 6 + 5 + 1 + 1 + 9 + 13 + 9;
+const IMAGE_COUNT = 6 + 2 + 5 + 1 + 1 + 9 + 13 + 9;
 
 describe('FFXIV duties', () => {
   beforeEach(async () => {

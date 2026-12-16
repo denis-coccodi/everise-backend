@@ -2,7 +2,7 @@ import * as express from 'express';
 import {route} from '../api';
 import {NotFoundError} from '../errors';
 import {Auth} from '../middleware';
-import {DutiesService} from '../duties';
+import {DutiesService, JobIcon} from '../duties';
 import {UsersService} from '../users';
 import {JobLevel} from './lodestone-model';
 import {LodestoneCharacterResponse} from './lodestone-schemas';
@@ -17,19 +17,31 @@ class LodestoneRouter {
     private readonly duties: DutiesService,
   ) {}
 
-  // Each combat job's icon (a game image, GET /api/images/:id), by the
-  // name the Lodestone gives it. Classes, crafters and gatherers have none.
+  // Each class and job's framed icon (a game image, GET /api/images/:id),
+  // crafters and gatherers too, by the name the Lodestone gives it. The
+  // combat jobs' alone until the game data refresh keeps the rest.
   private async withIcons() {
-    const icons = new Map(
-      (await this.duties.getJobs()).jobs.map(job => [
+    const [{jobs}, jobIcons] = await Promise.all([
+      this.duties.getJobs(),
+      this.duties.getJobIcons(),
+    ]);
+    const known = new Map<string, Pick<JobIcon, 'icon' | 'group'>>(
+      [
+        ...jobs.map(job => ({
+          ...job,
+          group: job.limited ? ('limited' as const) : ('war-magic' as const),
+        })),
+        ...jobIcons,
+      ].map(job => [
         job.name.toLowerCase(),
-        job.icon,
+        {icon: job.icon, group: job.group},
       ]),
     );
-    return (job: JobLevel) => {
-      const icon = icons.get(job.name.toLowerCase());
-      return icon ? {...job, icon} : job;
-    };
+    // A name the game data doesn't know yet counts with War and Magic.
+    return (job: JobLevel) => ({
+      ...job,
+      ...(known.get(job.name.toLowerCase()) ?? {group: 'war-magic' as const}),
+    });
   }
 
   get router() {

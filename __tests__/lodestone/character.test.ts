@@ -17,6 +17,9 @@ const rose: FakeCharacter = {
     ['Scholar', '-'],
     ['Machinist', 100],
     ['Blue Mage (Limited Job)', 80],
+    ['Carpenter', 70],
+    ['Miner', 60],
+    ['Gladiator', 30],
   ],
   active: 'Machinist',
 };
@@ -83,11 +86,15 @@ describe('GET /api/profiles/:id/character', () => {
       grandCompany: {name: 'Maelstrom', rank: 'Storm Captain'},
       freeCompany: {id: '9232', name: 'Everise'},
       // The game's icons for the jobs it knows (the fake has no machinist).
-      activeJob: {name: 'Machinist', level: 100},
+      activeJob: {name: 'Machinist', level: 100, group: 'war-magic'},
       jobs: [
-        {name: 'Machinist', level: 100},
-        {name: 'Paladin', level: 90, icon: 62119},
-        {name: 'Blue Mage', level: 80, icon: 62136},
+        {name: 'Machinist', level: 100, group: 'war-magic'},
+        {name: 'Paladin', level: 90, icon: 62119, group: 'war-magic'},
+        {name: 'Blue Mage', level: 80, icon: 62136, group: 'limited'},
+        // Crafters, gatherers and classes too.
+        {name: 'Carpenter', level: 70, icon: 62108, group: 'hand-land'},
+        {name: 'Miner', level: 60, icon: 62116, group: 'hand-land'},
+        {name: 'Gladiator', level: 30, icon: 62101, group: 'war-magic'},
       ],
     });
   });

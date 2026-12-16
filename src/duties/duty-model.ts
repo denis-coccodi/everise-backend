@@ -36,6 +36,9 @@ interface DutyData {
   // The Duty Roulettes type's icon (image id).
   rouletteIcon: number | null;
   jobs: Job[];
+  // Every class and job's framed icon by name, the Disciples of the Hand and
+  // Land's too (a character's levels show them).
+  jobIcons: JobIcon[];
   // Every image the data above refers to.
   images: ImageRef[];
 }
@@ -64,6 +67,18 @@ interface ImageRef {
   id: number;
   format: 'png' | 'jpg';
 }
+
+// A class or job of any discipline (crafters and gatherers too) and its
+// framed icon (image id), by the name the game gives it ("Carpenter").
+interface JobIcon {
+  name: string;
+  icon: number;
+  group: JobGroup;
+}
+
+// How a character's levels are grouped: the Disciples of War and Magic, of
+// the Hand and Land, and the limited jobs (Blue Mage, Beastmaster).
+type JobGroup = 'war-magic' | 'hand-land' | 'limited';
 
 // A Disciple of War or Magic job (classes and crafters/gatherers are left out).
 interface Job {
@@ -140,6 +155,8 @@ export {
   FrontlineDay,
   ImageRef,
   Job,
+  JobGroup,
+  JobIcon,
   PvpType,
   ResetPeriod,
   Role,

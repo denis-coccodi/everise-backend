@@ -7213,11 +7213,20 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "war-magic",
+              "hand-land",
+              "limited"
+            ]
           }
         },
         "required": [
           "name",
-          "level"
+          "level",
+          "group"
         ],
         "additionalProperties": false
       },

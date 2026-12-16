@@ -18,6 +18,7 @@ The backend keeps a copy of FINAL FANTASY XIV game data from [XIVAPI](https://v2
   - the roulettes it belongs to.
 - **`GET /api/roulettes`:** the duty roulettes.
 - **`GET /api/jobs`:** the Disciple of War and Magic jobs in the game's order, with role and icon. Blue Mage and Beastmaster are marked `limited`.
+- **Job icons for characters:** the refresh also keeps every class and job's framed icon by name, the Disciples of the Hand and Land's too, each with its group (War and Magic, Hand and Land, or limited), for the character card (`DutiesService.getJobIcons()`). Their icons download with the other images.
 - **`GET /api/images/:id`:** game icons (PNG) and banners (JPEG), cached by browsers for a week.
 - **`GET /api/frontline`:** today's Frontline map and the 8-day cycle. The rotation is computed from `src/duties/frontline-rotation.ts`, since it isn't in the game data.
 - **`GET /api/resets`:** the game day and week in progress.
