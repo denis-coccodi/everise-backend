@@ -14,16 +14,22 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
-// The page's text: entities read, tags dropped, spaces tidied.
+// The page's text: tags dropped (until none is left, as dropping one can
+// join the pieces of another), entities read, spaces tidied. Angle brackets
+// never belong in a name or a title, so none are kept.
 function text(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
+  let plain = html.replace(/<br\s*\/?>/gi, '\n');
+  for (let before = ''; before !== plain;) {
+    before = plain;
+    plain = plain.replace(/<[^>]*>/g, '');
+  }
+  return plain
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(+code))
     .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
       String.fromCodePoint(parseInt(code, 16)),
     )
     .replace(/&(\w+);/g, (all, name: string) => ENTITIES[name] ?? all)
+    .replace(/[<>]/g, '')
     .replace(/[ \t]+/g, ' ')
     .trim();
 }
