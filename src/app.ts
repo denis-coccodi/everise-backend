@@ -62,7 +62,6 @@ function createApp(
     turnstile = config.turnstile,
     leakedPasswords,
     uploadStorageBytes = config.uploadStorageBytes,
-    features = config.features,
     jobs,
   }: AppOptions = {},
 ) {
@@ -303,24 +302,21 @@ function createApp(
     marketRouter({auth, httpGet, xivApiClient, market, universalis, now}),
   );
 
-  // The fight planner: the FFLogs reports it plans from. Still being
-  // built, so only where it's switched on.
-  if (features.includes('planner')) {
-    const planner = plannerRoutes({
-      auth,
-      db,
-      files: fileStore,
-      ...fflogs,
-      duties: dutiesService,
-      xivapi: httpGet,
-      refreshKey: config.dutiesRefreshKey,
-      cactbot,
-      now,
-    });
-    app.use('/api', ...planner.routers);
-    // Kept as cactbot has them, on the cron trigger.
-    if (jobs) jobs.readScripts = planner.readScripts;
-  }
+  // The fight planner: the FFLogs reports it plans from.
+  const planner = plannerRoutes({
+    auth,
+    db,
+    files: fileStore,
+    ...fflogs,
+    duties: dutiesService,
+    xivapi: httpGet,
+    refreshKey: config.dutiesRefreshKey,
+    cactbot,
+    now,
+  });
+  app.use('/api', ...planner.routers);
+  // Kept as cactbot has them, on the cron trigger.
+  if (jobs) jobs.readScripts = planner.readScripts;
 
   app.use('/api', roulettePostsRouter);
 

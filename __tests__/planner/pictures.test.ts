@@ -6,13 +6,12 @@ import {db} from '../utils';
 // The fight strategy pictures (from wtfdig), as the import uploads them to R2.
 describe('GET /api/planner/pictures/...', () => {
   const picture = new Uint8Array([82, 73, 70, 70, 1, 2, 3]);
-  const setUp = async (features?: 'planner'[]) => {
+  const setUp = async () => {
     const files = new MemoryFileStore();
     await files.put('wtfdig/ex8/hector-dense.webp', picture);
     await files.put('wtfdig/ex4/hector/adds.webp', picture);
     return createApp(db, undefined, undefined, undefined, {
       fileStore: files,
-      ...(features ? {features} : {}),
     });
   };
 
@@ -59,13 +58,5 @@ describe('GET /api/planner/pictures/...', () => {
       "That isn't a fight strategy picture.",
     ]);
     expect(upper.status).toBe(422);
-  });
-
-  test('is not there with the planner switched off', async () => {
-    const response = await request(await setUp([])).get(
-      '/api/planner/pictures/ex8/hector-dense.webp',
-    );
-
-    expect(response.status).toBe(404);
   });
 });

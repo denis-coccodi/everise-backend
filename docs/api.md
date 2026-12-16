@@ -146,7 +146,7 @@ Each endpoint is defined once with `route()` (`src/api`): its method and path, w
 | POST | `/api/duties/refresh` | key | Re-download the game data |
 | POST | `/api/duties/refresh/images` | key | Download the next 25 game images |
 
-### Fight planner (only with the `planner` flag on)
+### Fight planner
 
 | Method | Path | Auth | What |
 |---|---|---|---|

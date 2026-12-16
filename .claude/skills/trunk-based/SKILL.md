@@ -17,14 +17,14 @@ The frontend (`../everise-frontend`) works the same way, with its own flags in i
 
 | Where | Value |
 | --- | --- |
-| `wrangler.jsonc`, staging `vars` | every feature being built, and the released ones (`planner`) |
-| `wrangler.jsonc`, top-level `vars` (production) | only the released ones (`planner` today) |
+| `wrangler.jsonc`, staging `vars` | every feature being built, and the released ones still flagged |
+| `wrangler.jsonc`, top-level `vars` (production) | only the released ones still flagged |
 | `__tests__/utils/env.ts` | every feature, so the tests and `openapi.json` cover them all |
 | `.dev.vars` (local) | whatever you are working on |
 
-`config.features` (and `createApp`'s `features` option, which defaults to it) holds the names. Code checks `features.includes('<name>')` in as few places as possible: preferably one, where the feature's routes are mounted in `src/app.ts`. A switched-off feature then has no routes at all (404), and nothing else needs to know about it. Every flag gets a test that the feature is absent when it's off (`createApp(db, ..., {features: []})`, as in `__tests__/planner/reports.test.ts`).
+`config.features` holds the names; give `createApp` a `features` option defaulting to it (in `AppOptions`, dropped while no flag exists) so tests can switch a feature off. Code checks `features.includes('<name>')` in as few places as possible: preferably one, where the feature's routes are mounted in `src/app.ts`. A switched-off feature then has no routes at all (404), and nothing else needs to know about it. Every flag gets a test that the feature is absent when it's off (`createApp(db, ..., {features: []})`). No feature is behind a flag today: the last one, `planner`, was removed after its release (2026-12).
 
-Anything outside the app that calls the feature must cope with it being off. The **Refresh game data** workflow, for example, skips the planner's catalog when the backend answers 404.
+Anything outside the app that calls the feature must cope with it being off. The **Refresh game data** workflow, for example, skipped the planner's catalog on a 404 while the planner was flagged.
 
 ### Adding a flag
 

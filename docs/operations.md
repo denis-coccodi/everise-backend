@@ -13,7 +13,7 @@ nav_order: 7
 | Backend Worker | `be-prod` at https://apis.everise.dev | `be-staging` at https://staging.apis.everise.dev |
 | Images (R2) | `everise-images` | `everise-images-staging` |
 | Who can open it | everyone | allowed emails only (Cloudflare Access) |
-| Feature flags | released only | everything being built (`planner`) |
+| Feature flags | released only | everything being built (none today) |
 
 - **Old addresses:** `prod.everisefc.workers.dev` and `staging.everisefc.workers.dev` still work. `LEGACY_BASE_URLS` makes uploads saved under them show at the new address (`src/site-urls.ts`).
 - **One account, shared limits:** both environments run on one Cloudflare account and share its daily limits (100,000 Worker requests and 100,000 Durable Object requests a day, among others). Heavy traffic on staging uses up production's allowance, so never load-test staging.
