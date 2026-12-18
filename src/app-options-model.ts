@@ -1,4 +1,5 @@
 import {StagingAccess} from './admin';
+import {Feature} from './config-model';
 import {DiscordFetch} from './discord';
 import {EmailSender} from './email';
 import {EventsFetch} from './events';
@@ -88,6 +89,9 @@ interface AppOptions {
   leakedPasswords?: PwnedFetch;
   // The bytes everyone's uploads may keep together.
   uploadStorageBytes?: number;
+  // The features switched on (config.ts's FEATURES); the others' routes
+  // aren't mounted.
+  features?: readonly Feature[];
   // Filled in by createApp: the jobs the Worker's cron trigger runs (and
   // tests call).
   jobs?: AppJobs;

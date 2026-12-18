@@ -1,5 +1,6 @@
 import {Db, Doc} from '../db';
 import {InvalidRoleError, NotFoundError} from '../errors';
+import {MARKET_ALERTS, MARKET_ALERT_SLOTS} from '../market';
 import {MediaService} from '../media';
 import {ProfileImagesService, UsersService} from '../users';
 import {DeletedMember} from './admin-model';
@@ -68,6 +69,9 @@ class MemberDeletion {
     const shares = await this.db.find<Doc>('sharedListings', {
       where: [{field: 'sharerId', op: '==', value: user.id}],
     });
+    const alerts = await this.db.find<Doc>(MARKET_ALERTS, {
+      where: [{field: 'userId', op: '==', value: user.id}],
+    });
     // The link or code waiting in their inbox.
     const emailed = (
       await Promise.all(
@@ -109,6 +113,8 @@ class MemberDeletion {
       ...uploads.map(file => remove('media', file.id)),
       ...notifications.map(n => remove('notifications', n.id)),
       ...shares.map(share => remove('sharedListings', share.id)),
+      ...alerts.map(alert => remove(MARKET_ALERTS, alert.id)),
+      remove(MARKET_ALERT_SLOTS, user.id),
       ...emailed,
       remove('postLimits', `user-${user.id}`),
       remove('postLimits', `pf-post-${user.id}`),

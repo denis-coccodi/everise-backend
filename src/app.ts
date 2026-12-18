@@ -12,7 +12,7 @@ import {docsRouter} from './api';
 import {errorMiddleware} from './error-handler';
 import {MemoryFileStore, UploadStorage} from './files';
 import {LiveFeed, noLiveFeed} from './live/live-feed';
-import {marketRouter, noMarket} from './market';
+import {marketRouters, noMarket} from './market';
 import {Auth} from './middleware';
 import {PartyFinderBoard} from './party-finder';
 import {githubFetch, plannerRoutes} from './planner';
@@ -65,6 +65,7 @@ function createApp(
     turnstile = config.turnstile,
     leakedPasswords,
     uploadStorageBytes = config.uploadStorageBytes,
+    features = config.features,
     jobs,
   }: AppOptions = {},
 ) {
@@ -309,10 +310,8 @@ function createApp(
   app.use('/api', relayParts.router);
   app.use('/api', ...venueParts.routers);
   app.use('/api', eventParts.router);
-  app.use(
-    '/api',
-    marketRouter({auth, httpGet, xivApiClient, market, universalis, now}),
-  );
+  const marketParts = {auth, db, httpGet, xivApiClient, market, universalis};
+  app.use('/api', ...marketRouters({...marketParts, features, now}));
 
   // The fight planner: the FFLogs reports it plans from.
   const planner = plannerRoutes({

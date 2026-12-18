@@ -3,9 +3,8 @@ import {Feature} from './config-model';
 
 // The features that can be switched on and off per deployment while they
 // are being built (trunk-based development: unfinished work merges to main
-// switched off in production). Remove a name once its feature ships. None
-// today.
-const FEATURES = [] as const;
+// switched off in production). Remove a name once its feature ships.
+const FEATURES = ['market-alerts'] as const;
 
 const envVarsSchema = z.object({
   BASE_URL: z.url(),
