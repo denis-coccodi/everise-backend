@@ -282,17 +282,28 @@ const universalis = {
 const marketOptions = {chunk: 4, stepsPerRequest: Infinity};
 const universalisFetch: UniversalisFetch = async url => {
   universalis.requests.push(url);
-  const listed = /\/api\/v2\/([^/]+)\/(\d+)\?listings=/.exec(url);
+  // Listings of one item, or of several (comma-separated ids), which
+  // Universalis answers as an `items` map.
+  const listed = /\/api\/v2\/([^/]+)\/([\d,]+)\?listings=/.exec(url);
   if (listed) {
     const hq = new URL(url).searchParams.get('hq');
-    const key = `${decodeURIComponent(listed[1])}:${listed[2]}`;
-    const listings = (universalis.listings[key] ?? []).filter(
-      listing => hq === null || listing.hq === (hq === 'true'),
-    );
+    const place = decodeURIComponent(listed[1]);
+    const answer = (id: string) => ({
+      listings: (universalis.listings[`${place}:${id}`] ?? [])
+        .filter(listing => hq === null || listing.hq === (hq === 'true'))
+        // Universalis answers the cheapest first.
+        .sort((a, b) => Number(a.pricePerUnit) - Number(b.pricePerUnit))
+        .slice(0, Number(new URL(url).searchParams.get('listings'))),
+      lastUploadTime: 1791950000000,
+    });
+    const ids = listed[2].split(',');
     return {
       ok: universalis.status < 300,
       status: universalis.status,
-      json: async () => ({listings, lastUploadTime: 1791950000000}),
+      json: async () =>
+        ids.length === 1
+          ? answer(ids[0])
+          : {items: Object.fromEntries(ids.map(id => [id, answer(id)]))},
     };
   }
   const [, scope, itemId] = /\/history\/([^/]+)\/(\d+)\?/.exec(url) ?? [];

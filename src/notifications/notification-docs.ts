@@ -6,7 +6,7 @@ import {
 } from './notification-model';
 
 // The kinds the site tells of, with no member who did it.
-const SYSTEM_TYPES: NotificationType[] = ['pf-ended', 'role'];
+const SYSTEM_TYPES: NotificationType[] = ['pf-ended', 'role', 'market-alert'];
 
 const NOTIFICATIONS = 'notifications';
 
@@ -70,6 +70,7 @@ function grouped(docs: NotificationDoc[]): NotificationGroup[] {
           : null,
         partyFinder: newest.partyFinder ?? null,
         role: newest.role ?? null,
+        marketAlert: newest.marketAlert ?? null,
       };
     });
 }

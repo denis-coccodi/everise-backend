@@ -14,11 +14,19 @@ const NotificationActor = z.strictObject({
 // everything about one post of the same kind together ("Alphinaud and 2
 // others liked your post"); or the site's own news, with no members: a
 // Party Finder listing the member shared is no longer up (pf-ended), an
-// admin changed their role (role).
+// admin changed their role (role), one of their market alerts went off
+// (market-alert).
 const Notification = z.strictObject({
   // What the list calls it: for marking it read.
   id: z.string(),
-  type: z.enum(['favorite', 'comment', 'follow', 'pf-ended', 'role']),
+  type: z.enum([
+    'favorite',
+    'comment',
+    'follow',
+    'pf-ended',
+    'role',
+    'market-alert',
+  ]),
   // The newest of them.
   at: isoDate,
   // Seen: the member opened the list since. Read: they opened this one.
@@ -42,6 +50,23 @@ const Notification = z.strictObject({
     .nullable(),
   // The member's new role (role): 'staging-tester', or 'user'.
   role: z.string().nullable(),
+  // The market alert that went off (market-alert): the listing that did it
+  // (price per unit, world name), and the alert's price then. The item's
+  // icon is an id for GET /api/market/icons/:id.
+  marketAlert: z
+    .strictObject({
+      alertId: z.string(),
+      item: z.strictObject({
+        id: z.number().int(),
+        name: z.string(),
+        icon: z.number().int(),
+      }),
+      price: z.number().int(),
+      quantity: z.number().int(),
+      world: z.string(),
+      maxPrice: z.number().int(),
+    })
+    .nullable(),
 });
 
 const NotificationsResponse = responseSchema(

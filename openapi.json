@@ -8401,7 +8401,8 @@
                     "comment",
                     "follow",
                     "pf-ended",
-                    "role"
+                    "role",
+                    "market-alert"
                   ]
                 },
                 "at": {
@@ -8525,6 +8526,72 @@
                     "string",
                     "null"
                   ]
+                },
+                "marketAlert": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "alertId": {
+                          "type": "string"
+                        },
+                        "item": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "icon": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "icon"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "price": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "world": {
+                          "type": "string"
+                        },
+                        "maxPrice": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "alertId",
+                        "item",
+                        "price",
+                        "quantity",
+                        "world",
+                        "maxPrice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -8538,7 +8605,8 @@
                 "article",
                 "comment",
                 "partyFinder",
-                "role"
+                "role",
+                "marketAlert"
               ],
               "additionalProperties": false
             }

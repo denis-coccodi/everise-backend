@@ -10,6 +10,7 @@ import {
 } from './notification-docs';
 import {Write} from '../db/db-model';
 import {
+  MarketAlertRef,
   NotificationDoc,
   NotificationType,
   SharedListingRef,
@@ -18,7 +19,7 @@ import {
 // Tells members what happened to their things, as Facebook does: a like
 // (favorite) or a comment on one of their posts, a new follower; and the
 // site's own news: a Party Finder listing they shared is no longer up, an
-// admin changed their role. Nobody hears
+// admin changed their role, one of their market alerts went off. Nobody hears
 // about what they did themselves, and the Waking Sands characters hear
 // nothing. Undoing it (an unfavorite, an unfollow, a deleted comment or
 // post) takes the notification back. A notification that can't be saved
@@ -111,6 +112,18 @@ class NotificationsService {
       this.tell(`role:${userId}:${this.now().getTime()}`, userId, 'role', {
         role,
       }),
+    );
+  }
+
+  // One of the member's market alerts went off.
+  marketAlert(userId: string, alert: MarketAlertRef) {
+    return this.quietly(() =>
+      this.tell(
+        `market-alert:${alert.alertId}:${this.now().getTime()}`,
+        userId,
+        'market-alert',
+        {marketAlert: alert},
+      ),
     );
   }
 

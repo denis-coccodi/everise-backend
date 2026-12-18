@@ -18,11 +18,23 @@ interface SharedListingRef {
   title: string;
 }
 
+// A market alert that went off: the listing that did it, as it was then.
+interface MarketAlertRef {
+  alertId: string;
+  item: {id: number; name: string; icon: number};
+  price: number;
+  quantity: number;
+  world: string;
+  // The alert's price then.
+  maxPrice: number;
+}
+
 // One notification, for `userId`. Its id says what it's about, so the same
 // thing twice is one notification (favorite:<post>:<member>,
 // follow:<followee>:<follower>, comment:<comment>), and undoing it (an
 // unfavorite, an unfollow, a deleted comment) deletes it. The site's own
-// (pf-ended:<share>, role:<member>:<ms>) have no actor.
+// (pf-ended:<share>, role:<member>:<ms>, market-alert:<alert>:<ms>) have
+// no actor.
 interface NotificationDoc extends Doc {
   userId: string;
   type: NotificationType;
@@ -39,6 +51,8 @@ interface NotificationDoc extends Doc {
   partyFinder?: SharedListingRef;
   // The member's new role (role): 'staging-tester', or 'user'.
   role?: string;
+  // The market alert that went off (market-alert).
+  marketAlert?: MarketAlertRef;
   // When (ms): the list is newest first.
   at: number;
   // Seen: the member opened the list since (the badge counts the others).
@@ -63,15 +77,19 @@ interface NotificationGroup {
   comment: {id: string; excerpt: string} | null;
   partyFinder: SharedListingRef | null;
   role: string | null;
+  marketAlert: MarketAlertRef | null;
 }
 
 // What happened to a member's things: their post was liked (favorited) or
 // commented on, or another member followed them; a Party Finder listing
-// they shared is no longer up; an admin changed their role.
-type NotificationType = 'favorite' | 'comment' | 'follow' | 'pf-ended' | 'role';
+// they shared is no longer up; an admin changed their role; one of their
+// market alerts went off.
+type NotificationType =
+  'favorite' | 'comment' | 'follow' | 'pf-ended' | 'role' | 'market-alert';
 
 export {
   Actor,
+  MarketAlertRef,
   NotificationDoc,
   NotificationGroup,
   NotificationType,

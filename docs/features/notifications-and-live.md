@@ -16,12 +16,13 @@ A member hears when:
 - someone **comments** on one of their posts, grouped per post, with the newest comment's opening words;
 - someone **follows** them;
 - a **Party Finder listing** they shared is no longer up;
-- an **admin changed their role**.
+- an **admin changed their role**;
+- one of their **market alerts** went off (where `market-alerts` is on): the item, the listing's price, quantity and world, and the alert's price then, in `marketAlert`.
 
 Rules:
 
 - **Nobody hears about what they did themselves**, and the Waking Sands characters hear nothing.
-- **Ids say what happened** (`favorite:<post>:<member>`, `comment:<comment>`, `follow:<followee>:<follower>`). Liking twice makes one notification, and undoing the action removes it.
+- **Ids say what happened** (`favorite:<post>:<member>`, `comment:<comment>`, `follow:<followee>:<follower>`; a market alert's `market-alert:<alert>:<ms>`, one each time it goes off). Liking twice makes one notification, and undoing the action removes it.
 
 The endpoints:
 

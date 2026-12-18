@@ -56,7 +56,8 @@ Code rules (routers and services, `HttpError`, no `any`, file size limits) are i
 The cron trigger (`*/2 * * * *`, in production and on staging) runs `scheduled` in `src/worker.ts`. Each run:
 
 1. reads the relayed Discord channels (Weekly and Hunts);
-2. checks which shared Party Finder listings have ended, and notifies whoever shared them.
+2. checks which shared Party Finder listings have ended, and notifies whoever shared them;
+3. where `market-alerts` is on, reads the market alerts' prices and tells members whose alert went off ([Market History](features/market-history.md#checking-the-prices-the-cron)).
 
 The market history uses each Durable Object's own alarms instead of the cron. Events, venues and the Party Finder are read on demand and cached.
 
