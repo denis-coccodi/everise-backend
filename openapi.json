@@ -1657,6 +1657,179 @@
         }
       }
     },
+    "/api/market/alerts": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "The member's market alerts",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The alerts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAlertsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Adds a market alert",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMarketAlert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The alert.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAlertResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/alerts/{id}": {
+      "put": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Changes a market alert's price, places or email, and re-arms it",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketAlertUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The alert.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAlertResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Deletes a market alert",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "default": {
+            "description": "An error; `errors.body` says what went wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/market/history": {
       "get": {
         "tags": [
@@ -4434,6 +4607,71 @@
           "user"
         ]
       },
+      "MarketAlertSettings": {
+        "type": "object",
+        "properties": {
+          "maxPrice": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999
+          },
+          "quality": {
+            "default": "all",
+            "type": "string",
+            "enum": [
+              "all",
+              "nq",
+              "hq"
+            ]
+          },
+          "places": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "region",
+                    "data-centre",
+                    "world"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "type",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "email": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "maxPrice",
+          "places"
+        ]
+      },
+      "MarketAlertUpdate": {
+        "type": "object",
+        "properties": {
+          "alert": {
+            "$ref": "#/components/schemas/MarketAlertSettings"
+          }
+        },
+        "required": [
+          "alert"
+        ]
+      },
       "NewArticle": {
         "type": "object",
         "properties": {
@@ -4557,6 +4795,74 @@
         },
         "required": [
           "eventId"
+        ]
+      },
+      "NewMarketAlert": {
+        "type": "object",
+        "properties": {
+          "alert": {
+            "type": "object",
+            "properties": {
+              "maxPrice": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999
+              },
+              "quality": {
+                "default": "all",
+                "type": "string",
+                "enum": [
+                  "all",
+                  "nq",
+                  "hq"
+                ]
+              },
+              "places": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "region",
+                        "data-centre",
+                        "world"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "email": {
+                "default": false,
+                "type": "boolean"
+              },
+              "item": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "maxPrice",
+              "places",
+              "item"
+            ]
+          }
+        },
+        "required": [
+          "alert"
         ]
       },
       "NewPartyFinderDiscordShare": {
@@ -7379,6 +7685,188 @@
         },
         "required": [
           "character"
+        ],
+        "additionalProperties": false
+      },
+      "MarketAlert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "canBeHq": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "icon",
+              "canBeHq"
+            ],
+            "additionalProperties": false
+          },
+          "maxPrice": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "all",
+              "nq",
+              "hq"
+            ]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "region",
+                    "data-centre",
+                    "world"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "type",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "email": {
+            "type": "boolean"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "lastHit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "world": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "price",
+                  "world",
+                  "quantity",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "maxPrice",
+          "quality",
+          "places",
+          "email",
+          "paused",
+          "lastHit",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "MarketAlertResponse": {
+        "type": "object",
+        "properties": {
+          "alert": {
+            "$ref": "#/components/schemas/MarketAlert"
+          }
+        },
+        "required": [
+          "alert"
+        ],
+        "additionalProperties": false
+      },
+      "MarketAlertsResponse": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAlert"
+            }
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "alerts": {
+                "type": "number",
+                "const": 5
+              },
+              "places": {
+                "type": "number",
+                "const": 10
+              }
+            },
+            "required": [
+              "alerts",
+              "places"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "alerts",
+          "limits"
         ],
         "additionalProperties": false
       },

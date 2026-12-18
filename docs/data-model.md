@@ -35,6 +35,7 @@ All data is in SQLite, in the storage of one instance (`everise`) of the `Everis
 | `postLimits` | Rate-limit leases (Discord shares, Party Finder posts, roulette results) |
 | `sharedListings` | Party Finder listings shared until they end |
 | `relayedPosts`, `relayCursors` | Weekly and Hunts messages from Discord |
+| `marketAlerts`, `marketAlertSlots` | Members' market price alerts (at most 5 each) |
 | `fflogsReports`, `fflogsClears`, `plannerGuestLookups` | The fight planner's FFLogs reads, and guests' hourly lookups |
 | `lodestoneCharacters` | Members' characters as the Lodestone showed them, per name and world |
 | `chatUsage` | Workers AI Neurons spent per UTC day |

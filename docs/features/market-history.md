@@ -58,3 +58,23 @@ The tightest limit is 100,000 SQLite rows written per day, account-wide.
 ## Cheapest listings now
 
 `GET /api/market/listings?item=&region=&quality=` answers the region's 5 cheapest current listings, from one quick Universalis request. Nothing is stored; the browser caches the answer for a minute.
+
+## Market alerts (being built)
+
+Behind the `market-alerts` flag: on staging only, and in production nothing answers yet. So far a member can keep alerts; nothing checks the prices or tells them yet.
+
+An alert is an item, the most the member would pay per unit (1 to 999,999,999 gil), a quality (`all`, `nq` or `hq`; `hq` only for items that come in it), the places to look and whether to email too.
+
+- **Places:** any mix of regions (by id, `europe`), data centres (`Light`) and worlds (`Odin`), at most 10, since members can travel between data centres and regions. Each place counts once.
+- **At most 5 a member.** The ids are kept in a capped list (`marketAlertSlots`, one per member), taken before the alert is written, so alerts added at the same moment can't pass the limit.
+- **Paused:** an alert that went off waits for the price to go back above its amount (`paused`, with the listing that set it off in `lastHit`). Changing an alert starts it over.
+
+Endpoints (members only):
+
+- `GET /api/market/alerts`: the member's alerts, the oldest first, with `limits` (alerts and places) for the page's form.
+- `POST /api/market/alerts` `{alert: {item, maxPrice, quality?, places, email?}}`: 201 with the alert. The item's name and icon are kept with it, read from XIVAPI.
+- `PUT /api/market/alerts/:id` `{alert: {maxPrice, quality?, places, email?}}`: changes everything but the item.
+- `DELETE /api/market/alerts/:id`: 204. Someone else's alert answers 404, as a missing one does.
+
+Deleting a member deletes their alerts.
+

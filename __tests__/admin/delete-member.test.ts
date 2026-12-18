@@ -6,6 +6,7 @@ import {URL} from 'url';
 import {
   app,
   articlesClient,
+  db,
   files,
   profilesClient,
   staging,
@@ -75,6 +76,18 @@ describe('DELETE /api/admin/users/:username', () => {
       .set('authorization', `Token ${gone.token}`)
       .send(readFileSync(join(__dirname, '../fixtures/images/pixel.gif')));
     expect(media.status).toBe(201);
+    // And a market alert.
+    const alert = await request(app)
+      .post('/api/market/alerts')
+      .set('authorization', `Token ${gone.token}`)
+      .send({
+        alert: {
+          item: 5111,
+          maxPrice: 100,
+          places: [{type: 'world', name: 'Odin'}],
+        },
+      });
+    expect(alert.status).toBe(201);
 
     const response = await deleteMember(admin, gone.username);
 
@@ -111,6 +124,9 @@ describe('DELETE /api/admin/users/:username', () => {
     expect(
       (await request(app).get(`/api/media/${media.body.media.id}`)).status,
     ).toBe(404);
+    // Their market alert.
+    expect(await db.get('marketAlerts', alert.body.alert.id)).toBeUndefined();
+    expect(await db.get('marketAlertSlots', gone.id)).toBeUndefined();
     // The other post stays, without their comment or favourite.
     const article = await request(app)
       .get(`/api/articles/${kept.id}`)

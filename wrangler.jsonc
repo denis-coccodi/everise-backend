@@ -142,8 +142,9 @@
         "WAKING_SANDS_DAILY_NEURONS": "1500",
         // Staging's share of the account's free 10 GB of R2 (see above).
         "UPLOAD_STORAGE_MB": "1024",
-        // Staging has every feature being built switched on (see above).
-        "FEATURES": ""
+        // Staging has every feature being built switched on (see above):
+        // the market alerts.
+        "FEATURES": "market-alerts"
       }
     }
   }

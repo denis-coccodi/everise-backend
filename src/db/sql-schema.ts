@@ -21,6 +21,7 @@ const INDEXED: Record<string, string[]> = {
   passwordResets: ['userId', 'codeHash'],
   notifications: ['userId', 'actorId', 'articleId'],
   sharedListings: ['sharerId'],
+  marketAlerts: ['userId'],
   relayedPosts: ['channel'],
 };
 
