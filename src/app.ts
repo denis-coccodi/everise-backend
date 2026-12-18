@@ -35,7 +35,7 @@ import {
 } from './users';
 import {CharactersService, wakingSandsRoutes} from './waking-sands';
 import {AppOptions} from './app-options-model';
-import {LodestoneRouter, LodestoneService} from './lodestone';
+import {lodestoneRouter} from './lodestone';
 
 // httpGet is how the app reaches XIVAPI and now is its clock; tests pass fakes.
 function createApp(
@@ -293,15 +293,8 @@ function createApp(
   app.use('/api', mediaRouter);
 
   app.use('/api', profilesRouter);
-  app.use(
-    '/api',
-    new LodestoneRouter(
-      auth,
-      usersService,
-      new LodestoneService(db, lodestone, now),
-      dutiesService,
-    ).router,
-  );
+  const lodestoneParts = {auth, db, users: usersService, lodestone, now};
+  app.use('/api', lodestoneRouter({...lodestoneParts, duties: dutiesService}));
 
   app.use('/api', ...articleRouters);
   app.use('/api', new NotificationsRouter(auth, notifications).router);
@@ -311,7 +304,9 @@ function createApp(
   app.use('/api', ...venueParts.routers);
   app.use('/api', eventParts.router);
   const marketParts = {auth, db, httpGet, xivApiClient, market, universalis};
-  app.use('/api', ...marketRouters({...marketParts, features, now}));
+  const alertParts = {notifications, usersService, emailSender, jobs, now};
+  const flags = {baseUrl: config.baseUrl, features};
+  app.use('/api', ...marketRouters({...marketParts, ...alertParts, ...flags}));
 
   // The fight planner: the FFLogs reports it plans from.
   const planner = plannerRoutes({

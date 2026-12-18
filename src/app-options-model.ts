@@ -23,6 +23,8 @@ interface AppJobs {
   readRelays?: () => Promise<void>;
   // The fight planner's scripts kept as cactbot has them.
   readScripts?: () => Promise<void>;
+  // The market alerts' prices read again, and the alerts decided.
+  checkMarketAlerts?: () => Promise<void>;
 }
 
 // What createApp (src/app.ts) can be given instead of its defaults: the

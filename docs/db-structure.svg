@@ -25,7 +25,7 @@
 
   <!-- Heading -->
   <text x="40" y="48" font-size="22" font-weight="700" fill="#0f172a">Everise database structure</text>
-  <text x="40" y="72" font-size="13.5" fill="#475569">One Durable Object <tspan font-family="Consolas, Menlo, monospace">EveriseDb</tspan> (SQLite) holding documents in one SQL table: the app's 21 collections, no fixed schema (the cached FFXIV data is in the README).</text>
+  <text x="40" y="72" font-size="13.5" fill="#475569">One Durable Object <tspan font-family="Consolas, Menlo, monospace">EveriseDb</tspan> (SQLite) holding documents in one SQL table: the app's 22 collections, no fixed schema (the cached FFXIV data is in the README).</text>
 
   <!-- Storage notes panel -->
   <rect x="40" y="100" width="340" height="270" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -432,8 +432,21 @@
     <text x="488" y="2108" class="field">createdAt, updatedAt</text><text x="724" y="2108" class="type" text-anchor="end">Date</text>
   </g>
 
+  <!-- marketAlertChecks: the alerts' check: its lease and the prices it read last -->
+  <g>
+    <rect x="860" y="1995" width="300" height="167" rx="10" class="box"/>
+    <path d="M870,1995 h280 a10,10 0 0 1 10,10 v30 h-300 v-30 a10,10 0 0 1 10,-10 z" fill="#b45309"/>
+    <text x="876" y="2021" class="title">marketAlertChecks</text>
+    <text x="1144" y="2021" class="key" text-anchor="end">docs</text>
+    <rect x="872" y="2044" width="26" height="16" rx="3" class="pk"/><text x="885" y="2056" class="badge" text-anchor="middle">PK</text><text x="908" y="2056" class="field">id</text><text x="1144" y="2056" class="type" text-anchor="end">lease / prices</text>
+    <text x="908" y="2082" class="field">until</text><text x="1144" y="2082" class="type" text-anchor="end">ms (lease)</text>
+    <text x="908" y="2108" class="field">groups</text><text x="1144" y="2108" class="type" text-anchor="end">{place|quality: …} (prices)</text>
+    <text x="908" y="2134" class="field">createdAt, updatedAt</text><text x="1144" y="2134" class="type" text-anchor="end">Date</text>
+  </g>
+
   <!-- Footer -->
-  <text x="40" y="2184" font-size="12" fill="#64748b">Source: src/db/sql-document-store.ts, src/users/users-service.ts, src/profiles/profiles-service.ts, src/articles/articles-service.ts, src/users/profile-images-service.ts,</text>
-  <text x="40" y="2202" font-size="12" fill="#64748b">src/roulette-posts/roulette-posts-service.ts, src/media/media-service.ts, src/users/email-confirmation.ts, src/users/password-reset.ts, src/waking-sands/waking-sands-service.ts, src/waking-sands/characters-service.ts,</text>
-  <text x="40" y="2220" font-size="12" fill="#64748b">src/files/upload-storage.ts, src/notifications/notification-docs.ts, src/party-finder-shares/shared-listings.ts, src/relays/relay-docs.ts, src/users/sign-in-limit.ts, src/market/market-alerts-service.ts</text>
+  <text x="40" y="2180" font-size="12" fill="#64748b">Source: src/db/sql-document-store.ts, src/users/users-service.ts, src/profiles/profiles-service.ts, src/articles/articles-service.ts, src/users/profile-images-service.ts,</text>
+  <text x="40" y="2199" font-size="12" fill="#64748b">src/roulette-posts/roulette-posts-service.ts, src/media/media-service.ts, src/users/email-confirmation.ts, src/users/password-reset.ts, src/waking-sands/waking-sands-service.ts, src/waking-sands/characters-service.ts,</text>
+  <text x="40" y="2218" font-size="12" fill="#64748b">src/files/upload-storage.ts, src/notifications/notification-docs.ts, src/party-finder-shares/shared-listings.ts, src/relays/relay-docs.ts, src/users/sign-in-limit.ts</text>
+  <text x="40" y="2238" font-size="12" fill="#64748b">src/market/market-alerts-service.ts, src/market/market-alert-checks.ts</text>
 </svg>

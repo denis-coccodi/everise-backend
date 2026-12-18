@@ -9,12 +9,16 @@ interface AlertPlace {
   name: string;
 }
 
-// The listing that set an alert off.
-interface AlertHit {
+// The cheapest listing of an item somewhere.
+interface CheapestListing {
   price: number;
   // The game's world id.
   world: number;
   quantity: number;
+}
+
+// The listing that set an alert off.
+interface AlertHit extends CheapestListing {
   // When it was found (ms since the epoch).
   at: number;
 }
@@ -44,4 +48,22 @@ interface AlertSlotsDoc extends Doc {
   ids: string[];
 }
 
-export {AlertHit, AlertPlace, AlertSettings, AlertSlotsDoc, MarketAlertDoc};
+// The prices the checks read last (one document, id `prices`): per place
+// and quality (`<Universalis place>|<quality>`), when they were read and
+// each item's cheapest listing there (null: none listed).
+interface AlertPricesDoc extends Doc {
+  groups: Record<
+    string,
+    {at: number; items: Record<string, CheapestListing | null>}
+  >;
+}
+
+export {
+  AlertHit,
+  AlertPlace,
+  AlertPricesDoc,
+  AlertSettings,
+  AlertSlotsDoc,
+  CheapestListing,
+  MarketAlertDoc,
+};

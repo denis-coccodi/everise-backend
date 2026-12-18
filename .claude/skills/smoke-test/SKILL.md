@@ -33,7 +33,7 @@ sh scripts/smoke.sh verify <base-url> <scratchpad>/jar.txt
 
 ## Scheduled jobs (the cron trigger)
 
-`scheduled` in `src/worker.ts` runs every 2 minutes (`triggers.crons` in `wrangler.jsonc`): the shared Party Finder listings check and the Discord relays' read (`AppJobs` in `src/app-options.ts`). Tests call the same jobs through `jobs` from `__tests__/utils`.
+`scheduled` in `src/worker.ts` runs every 2 minutes (`triggers.crons` in `wrangler.jsonc`): the shared Party Finder listings check, the Discord relays' read, the fight scripts' read and (where `market-alerts` is on) the market alerts' check (`AppJobs` in `src/app-options-model.ts`). Tests call the same jobs through `jobs` from `__tests__/utils`.
 
 - **Locally:** `npx wrangler dev --test-scheduled --port 8787`, then trigger a run with `curl "http://localhost:8787/__scheduled?cron=*/2+*+*+*+*"`. Each request is one run. Add `--persist-to <scratchpad>/state` to start from an empty database without touching `.wrangler/state`.
 - **Deployed:** watch what runs with `npx wrangler tail [--env staging] --format json`. Its events are multi-line JSON; pipe them through [scripts/tail-events.mjs](scripts/tail-events.mjs) for one line per event with its logs and exceptions:

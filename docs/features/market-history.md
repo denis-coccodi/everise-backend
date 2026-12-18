@@ -61,7 +61,7 @@ The tightest limit is 100,000 SQLite rows written per day, account-wide.
 
 ## Market alerts (being built)
 
-Behind the `market-alerts` flag: on staging only, and in production nothing answers yet. So far a member can keep alerts; nothing checks the prices or tells them yet.
+Behind the `market-alerts` flag: on staging only; in production nothing answers and nothing is checked yet. The site has no page for them yet.
 
 An alert is an item, the most the member would pay per unit (1 to 999,999,999 gil), a quality (`all`, `nq` or `hq`; `hq` only for items that come in it), the places to look and whether to email too.
 
@@ -77,4 +77,18 @@ Endpoints (members only):
 - `DELETE /api/market/alerts/:id`: 204. Someone else's alert answers 404, as a missing one does.
 
 Deleting a member deletes their alerts.
+
+### Checking the prices (the cron)
+
+`src/market/market-alert-checks.ts`, on every cron run (every 2 minutes), one run at a time (a lease in `marketAlertChecks`):
+
+- **Reading:** the alerts' places are read per place and quality: one Universalis request (`/api/v2/<place>/<ids>?listings=1`) for every item the alerts look for there, 100 items a request. Each is read again every 10 minutes, the stalest first, at most 8 requests a run, since a run may make 50 outbound requests, shared with the cron's other jobs. The cheapest listing of each item is kept in `marketAlertChecks` (`prices`) between runs.
+- **Deciding:** an alert takes the cheapest listing of all its places. At or below its price, it goes off: `paused` and `lastHit` are set, and the member hears. Once every place is read above the price (or nobody lists the item), it's re-armed.
+- **Only on fresh prices:** a place whose prices are over 20 minutes old (Universalis failing) decides nothing, so an alert neither goes off nor re-arms on old prices.
+- **At most 3 alerts go off a run;** the others go off on the next run, from the same prices.
+
+What the member hears:
+
+- **A notification** (`market-alert`): the item, the listing's price, quantity and world, and the alert's price then. See [Notifications](notifications-and-live.md).
+- **An email**, when the alert asks for one and the member's address is confirmed: the same, with a link to the item's prices in the world's region. A failed email is logged, not retried.
 

@@ -154,6 +154,11 @@ export default {
     );
     ctx.waitUntil(jobs.readRelays?.() ?? Promise.resolve());
     ctx.waitUntil(
+      (jobs.checkMarketAlerts?.() ?? Promise.resolve()).catch(error =>
+        console.error('Market alerts: the check failed', error),
+      ),
+    );
+    ctx.waitUntil(
       (jobs.readScripts?.() ?? Promise.resolve()).catch(error =>
         console.error('Fight scripts: reading cactbot failed', error),
       ),

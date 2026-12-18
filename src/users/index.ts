@@ -1,5 +1,6 @@
 export {ASSIGNABLE_ROLES, User} from './user';
 export {displayName} from './character-name';
+export {escapeHtml} from './send-limits';
 export {AssignableRole, Role, SignInMethod} from './user-model';
 export {UsersService} from './users-service';
 export {EmailConfirmation} from './email-confirmation';

@@ -73,6 +73,7 @@ describe('notifications', () => {
         comment: null,
         partyFinder: null,
         role: null,
+        marketAlert: null,
       },
     ]);
     expect((await notificationsOf(alisaie)).notifications).toEqual([]);
